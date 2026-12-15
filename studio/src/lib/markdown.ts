@@ -87,12 +87,11 @@ export function countWordsFromText(text: string): number {
  */
 export async function copyMarkdownForWord(md: string): Promise<void> {
   const bodyHtml = markdownToHtml(md);
+  // Pure semantic HTML (no hardcoded font/size/margins) so Word inherits the official faculty template's styles
   const wordHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-    body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.5; }
-    h1, h2, h3 { font-weight: bold; }
     table { border-collapse: collapse; width: 100%; }
     th, td { border: 1px solid #888; padding: 4pt 6pt; text-align: left; }
-    th { background: #f2f2f2; font-weight: bold; }
+    th { font-weight: bold; }
   </style></head><body>${bodyHtml}</body></html>`;
 
   const plainText = md
