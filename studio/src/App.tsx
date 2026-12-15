@@ -292,13 +292,20 @@ export function App() {
             {activeTab === 'home' && (
               <HomeView
                 lang={lang}
+                rootDir={workspace.rootDir}
                 meta={workspace.meta}
                 chapters={workspace.chapters}
                 folders={workspace.folders}
                 readiness={workspace.readiness}
+                snapshots={workspace.snapshots}
                 onOpenProjectSetup={() => setModal('project')}
                 onSeedDefaults={handleSeedDefaults}
                 onGoToChapters={() => setActiveTab('chapters')}
+                onGoToRevisions={() => setActiveTab('revisions')}
+                onGoToChecks={() => {
+                  setActiveTab('checks');
+                  if (!checks) handleRunChecks();
+                }}
                 onUploadFiles={handleUploadFiles}
                 onDeleteFile={handleDeleteFile}
                 onPreviewFile={(folder, file) =>
