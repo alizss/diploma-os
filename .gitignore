@@ -18,6 +18,11 @@ __pycache__/
 .venv/
 venv/
 
+# Diploma OS Studio (local-only runtime & secrets)
+studio/node_modules/
+studio/.vite/
+_sistem/.studio-settings.json
+
 # Optional: uncomment below if you push your own private thesis repo and want to exclude raw PDFs/docs
 # 00_Uradni_dokumenti/*.pdf
 # 03_Literatura/*.pdf
