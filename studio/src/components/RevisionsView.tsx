@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { diffWords } from 'diff';
-import { Check, Copy, RotateCcw, Search } from 'lucide-react';
+import { Check, CheckCircle2, ChevronDown, Copy, RotateCcw, Search } from 'lucide-react';
 import type { ChapterSummary, Lang, MentorTicket, SnapshotRecord } from '../types';
 import { t } from '../lib/i18n';
 import { api } from '../lib/api';
@@ -21,6 +21,12 @@ interface ChangedBlock {
   kind: 'replace' | 'add' | 'remove';
   oldText: string;
   newText: string;
+}
+
+interface ChapterDiffGroup {
+  file: string;
+  title: string;
+  blocks: ChangedBlock[];
 }
 
 function splitParagraphs(md: string): string[] {
@@ -65,10 +71,8 @@ export function RevisionsView(props: RevisionsViewProps) {
   const s = t(props.lang);
   const isEn = props.lang === 'en';
   const [selectedSnapshot, setSelectedSnapshot] = useState<string>(props.snapshots[0]?.id || '');
-  const [selectedChapter, setSelectedChapter] = useState<string>(props.chapters[0]?.file || '');
-  const [chapterChangeCounts, setChapterChangeCounts] = useState<Record<string, number>>({});
-  const [oldContent, setOldContent] = useState<string>('');
-  const [currentContent, setCurrentContent] = useState<string>('');
+  const [groups, setGroups] = useState<ChapterDiffGroup[]>([]);
+  const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [pastedMap, setPastedMap] = useState<Record<string, boolean>>(() => {
     try {
@@ -82,68 +86,38 @@ export function RevisionsView(props: RevisionsViewProps) {
     if (!selectedSnapshot && props.snapshots[0]) setSelectedSnapshot(props.snapshots[0].id);
   }, [props.snapshots, selectedSnapshot]);
 
+  // Compute unified diff across ALL chapters against selectedSnapshot (<15ms local)
   useEffect(() => {
-    if (!selectedChapter && props.chapters[0]) setSelectedChapter(props.chapters[0].file);
-  }, [props.chapters, selectedChapter]);
-
-  // Pre-scan all chapters against selectedSnapshot (<15ms local) to badge changed counts & auto-pick first changed chapter
-  useEffect(() => {
-    if (!selectedSnapshot || props.chapters.length === 0) return;
+    if (!selectedSnapshot || props.chapters.length === 0) {
+      setGroups([]);
+      return;
+    }
     let active = true;
+    setLoading(true);
     Promise.all(
       props.chapters.map(async (ch) => {
         const [snapRes, curRes] = await Promise.all([
           api.getSnapshotChapter(selectedSnapshot, ch.file).catch(() => ({ content: '' })),
           api.getChapter(ch.file, true).catch(() => ({ content: '' })),
         ]);
-        return [ch.file, computeChangedBlocks(snapRes.content || '', curRes.content || '').length] as const;
+        const blocks = computeChangedBlocks(snapRes.content || '', curRes.content || '');
+        return { file: ch.file, title: ch.title, blocks };
       })
-    ).then((pairs) => {
-      if (!active) return;
-      const counts: Record<string, number> = {};
-      for (const [f, c] of pairs) counts[f] = c;
-      setChapterChangeCounts(counts);
-      const firstChanged = pairs.find(([, c]) => c > 0)?.[0];
-      if (firstChanged && (counts[selectedChapter] ?? 0) === 0) {
-        setSelectedChapter(firstChanged);
-      }
-    });
+    )
+      .then((all) => {
+        if (!active) return;
+        setGroups(all.filter((g) => g.blocks.length > 0));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
   }, [selectedSnapshot, props.chapters]);
 
-  useEffect(() => {
-    if (!selectedSnapshot || !selectedChapter) return;
-    let active = true;
-    Promise.all([
-      api.getSnapshotChapter(selectedSnapshot, selectedChapter),
-      api.getChapter(selectedChapter, true),
-    ])
-      .then(([snapRes, curRes]) => {
-        if (!active) return;
-        setOldContent(snapRes.content || '');
-        setCurrentContent(curRes.content || '');
-      })
-      .catch(() => {
-        if (!active) return;
-        setOldContent('');
-        setCurrentContent('');
-      });
-    return () => {
-      active = false;
-    };
-  }, [selectedSnapshot, selectedChapter]);
-
-  const changedBlocks = useMemo(
-    () => computeChangedBlocks(oldContent, currentContent),
-    [oldContent, currentContent]
-  );
-
-  const totalChangedAcrossAll = Object.values(chapterChangeCounts).reduce((a, b) => a + b, 0);
-
-  const togglePasted = (blockKey: string) => {
-    const fullKey = `${selectedSnapshot}:${selectedChapter}:${blockKey}`;
+  const togglePasted = (file: string, blockKey: string) => {
+    const fullKey = `${selectedSnapshot}:${file}:${blockKey}`;
     setPastedMap((prev) => {
       const next = { ...prev, [fullKey]: !prev[fullKey] };
       localStorage.setItem('diploma-os-pasted-blocks', JSON.stringify(next));
@@ -156,10 +130,10 @@ export function RevisionsView(props: RevisionsViewProps) {
     window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1600);
   };
 
-  const handleCopyFind = async (blockKey: string, oldText: string) => {
+  const handleCopyFind = async (id: string, oldText: string) => {
     const snippet = stripMdForSearch(oldText).split(' ').slice(0, 7).join(' ');
     await navigator.clipboard.writeText(snippet);
-    markCopied(`find:${blockKey}`);
+    markCopied(`find:${id}`);
     props.onToast(
       isEn
         ? `Copied to find in Word (Cmd+F): "${snippet}"`
@@ -167,23 +141,53 @@ export function RevisionsView(props: RevisionsViewProps) {
     );
   };
 
-  const handleCopyNew = async (blockKey: string, newText: string) => {
+  const handleCopyNew = async (id: string, newText: string) => {
     await copyMarkdownForWord(newText);
-    markCopied(`new:${blockKey}`);
+    markCopied(`new:${id}`);
     props.onToast(s.copiedForWord);
   };
 
   return (
     <main className="page-scroll">
       <div className="page-container page-container-diff">
-        {/* Read-only Mentor Log Strip (auto-populated when you paste comments in your AI chat) */}
+        {/* Clean Unboxed Header */}
+        <header className="diff-page-header">
+          <div>
+            <h1 className="diff-page-title">
+              {isEn ? 'Changes for Word' : 'Spremembe za Word'}
+            </h1>
+            <p className="diff-page-sub">
+              {isEn
+                ? 'Red (−) find in Word with Cmd+F · Green (+) paste to replace.'
+                : 'Rdeče (−) poišči v Wordu (Cmd+F) · Zeleno (+) prilepi namesto tega.'}
+            </p>
+          </div>
+
+          {props.snapshots.length > 0 && (
+            <div className="select-wrap">
+              <select
+                className="select-clean"
+                value={selectedSnapshot}
+                onChange={(e) => setSelectedSnapshot(e.target.value)}
+                aria-label={s.compareAgainst}
+              >
+                {props.snapshots.map((snap) => (
+                  <option key={snap.id} value={snap.id}>
+                    {snap.label} — {snap.note || new Date(snap.createdAt).toLocaleDateString()}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={14} strokeWidth={1.8} className="select-chevron" />
+            </div>
+          )}
+        </header>
+
+        {/* Read-only Mentor Log Strip (only shown when AI logged comments in _sistem/MENTOR_FEEDBACK_LOG.md) */}
         {props.tickets.length > 0 && (
-          <section className="surface-section" style={{ padding: '16px 20px' }}>
-            <div className="section-header-row" style={{ marginBottom: 10 }}>
-              <h2 className="section-heading">
-                {isEn ? 'Advisor log (from AI)' : 'Dnevnik pripomb mentorja (iz AI)'}
-              </h2>
-              <span className="mono-num panel-muted" style={{ fontSize: 12 }}>
+          <section className="mentor-log-section">
+            <div className="mentor-log-header">
+              <span>{isEn ? 'Advisor comments (from AI)' : 'Pripombe mentorja (iz AI)'}</span>
+              <span className="mono-num">
                 {props.tickets.filter((tk) => tk.done).length}/{props.tickets.length}
               </span>
             </div>
@@ -208,92 +212,54 @@ export function RevisionsView(props: RevisionsViewProps) {
           </section>
         )}
 
-        {/* Main Code-Diff Style Word Replacement Feed */}
-        <section className="surface-section">
-          <div className="diff-header-top">
-            <div>
-              <h2 className="section-heading" style={{ fontSize: 17 }}>
-                {isEn ? 'What changed — copy & replace in Word' : 'Kaj se je spremenilo — poišči in zamenjaj v Wordu'}
-              </h2>
-              <p className="panel-muted" style={{ margin: '3px 0 0', fontSize: 13 }}>
-                {isEn
-                  ? 'Red (−) = find this in Word (Cmd+F) · Green (+) = paste this instead.'
-                  : 'Rdeče (−) = poišči v Wordu (Cmd+F) · Zeleno (+) = prilepi namesto tega.'}
-              </p>
+        {/* Unified PR-Style Diff Feed (Zero pill soup, zero nested box-in-box) */}
+        {props.snapshots.length === 0 ? (
+          <div className="diff-empty-state">
+            <CheckCircle2 size={22} strokeWidth={1.5} className="diff-empty-icon" />
+            <div className="diff-empty-title">
+              {isEn ? 'No Word version saved yet' : 'Še ni shranjene primerjave za Word'}
             </div>
-
-            {props.snapshots.length > 0 && (
-              <div className="diff-header-controls">
-                <select
-                  className="select"
-                  style={{ width: 'auto', minWidth: 200 }}
-                  value={selectedSnapshot}
-                  onChange={(e) => setSelectedSnapshot(e.target.value)}
-                  aria-label={s.compareAgainst}
-                >
-                  {props.snapshots.map((snap) => (
-                    <option key={snap.id} value={snap.id}>
-                      {snap.label} — {snap.note || new Date(snap.createdAt).toLocaleDateString()}
-                    </option>
-                  ))}
-                </select>
-
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() =>
-                    selectedSnapshot && selectedChapter && props.onRestoreChapter(selectedSnapshot, selectedChapter)
-                  }
-                  title={s.restoreChapter}
-                >
-                  <RotateCcw size={13} strokeWidth={1.6} />
-                  <span>{isEn ? 'Restore' : 'Obnovi'}</span>
-                </button>
-              </div>
-            )}
+            <p className="diff-empty-desc">
+              {isEn
+                ? 'Click "Copy for Word" in Thesis when pasting into Word. Any edits your AI makes afterwards will appear here automatically as red (−) / green (+) blocks.'
+                : 'Ko v Nalogi klikneš »Kopiraj za Word«, se stanje samodejno shrani. Vse poznejše spremembe AI se bodo tukaj samodejno pokazale v rdeče (−) / zeleno (+).'}
+            </p>
           </div>
-
-          {props.snapshots.length === 0 ? (
-            <div className="panel-card" style={{ marginTop: 16 }}>
-              <p className="panel-muted" style={{ margin: 0, lineHeight: 1.6 }}>
-                {isEn
-                  ? 'Click "Copy for Word" in Thesis when you paste a chapter into Word. After your AI makes mentor revisions, every exact red (−) / green (+) change will appear here automatically.'
-                  : 'Ko poglavje preneseš v Word s klikom na »Kopiraj za Word«, se stanje samodejno shrani. Ko AI pozneje naredi popravke mentorja, se tukaj samodejno pokažejo točne rdeče (−) / zelene (+) spremembe.'}
-              </p>
+        ) : !loading && groups.length === 0 ? (
+          <div className="diff-empty-state">
+            <CheckCircle2 size={22} strokeWidth={1.5} className="diff-empty-icon is-ok" />
+            <div className="diff-empty-title">
+              {isEn ? 'Everything is up to date with Word' : 'Vse je usklajeno z Wordom'}
             </div>
-          ) : (
-            <>
-              {/* Clickable Chapter Pills with Live Change Badges */}
-              <div className="diff-chapter-pills">
-                {props.chapters.map((ch) => {
-                  const cnt = chapterChangeCounts[ch.file] ?? 0;
-                  const active = ch.file === selectedChapter;
-                  return (
-                    <button
-                      key={ch.file}
-                      className={`diff-ch-pill ${active ? 'is-active' : ''} ${cnt > 0 ? 'has-changes' : ''}`}
-                      onClick={() => setSelectedChapter(ch.file)}
-                    >
-                      <span>{ch.title}</span>
-                      {cnt > 0 && <span className="diff-ch-badge mono-num">{cnt}</span>}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {changedBlocks.length === 0 ? (
-                <div className="panel-card" style={{ marginTop: 14 }}>
-                  <p className="panel-muted" style={{ margin: 0 }}>
-                    {totalChangedAcrossAll === 0
-                      ? isEn
-                        ? 'Everything matches your last copied Word version — no pending edits to paste.'
-                        : 'Vse se ujema z zadnjo verzijo za Word — trenutno ni novih sprememb za prenos.'
-                      : s.noChangesInChapter}
-                  </p>
+            <p className="diff-empty-desc">
+              {isEn
+                ? 'No paragraphs changed since this snapshot. Once you or your AI edit any chapter, exact replacements will appear right here.'
+                : 'Od te verzije ni spremenjen noben odstavek. Ko ti ali tvoj AI popravita katerokoli poglavje, se bodo spremembe pojavile tukaj.'}
+            </p>
+          </div>
+        ) : (
+          <div className="diff-groups-list">
+            {groups.map((group) => (
+              <section key={group.file} className="diff-chapter-group">
+                <div className="diff-chapter-group-head">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <h2 className="diff-chapter-group-title">{group.title}</h2>
+                    <span className="diff-ch-badge mono-num">{group.blocks.length}</span>
+                  </div>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => props.onRestoreChapter(selectedSnapshot, group.file)}
+                    title={s.restoreChapter}
+                  >
+                    <RotateCcw size={13} strokeWidth={1.6} />
+                    <span>{isEn ? 'Restore chapter' : 'Obnovi poglavje'}</span>
+                  </button>
                 </div>
-              ) : (
-                <div className="code-diff-stack">
-                  {changedBlocks.map((block, idx) => {
-                    const fullKey = `${selectedSnapshot}:${selectedChapter}:${block.key}`;
+
+                <div className="code-diff-stack" style={{ marginTop: 10 }}>
+                  {group.blocks.map((block, idx) => {
+                    const uid = `${group.file}:${block.key}`;
+                    const fullKey = `${selectedSnapshot}:${uid}`;
                     const isPasted = Boolean(pastedMap[fullKey]);
                     const wordDiff = block.kind === 'replace' ? diffWords(block.oldText, block.newText) : null;
 
@@ -322,42 +288,41 @@ export function RevisionsView(props: RevisionsViewProps) {
                             {block.oldText && (
                               <button
                                 className="btn btn-secondary btn-sm"
-                                onClick={() => handleCopyFind(block.key, block.oldText)}
+                                onClick={() => handleCopyFind(uid, block.oldText)}
                               >
-                                {copiedId === `find:${block.key}` ? (
+                                {copiedId === `find:${uid}` ? (
                                   <Check size={13} strokeWidth={2} />
                                 ) : (
                                   <Search size={13} strokeWidth={1.7} />
                                 )}
-                                <span>{isEn ? 'Copy for Cmd+F' : 'Poišči (Cmd+F)'}</span>
+                                <span>{isEn ? 'Find (Cmd+F)' : 'Poišči (Cmd+F)'}</span>
                               </button>
                             )}
 
                             {block.newText && (
                               <button
                                 className="btn btn-primary btn-sm"
-                                onClick={() => handleCopyNew(block.key, block.newText)}
+                                onClick={() => handleCopyNew(uid, block.newText)}
                               >
-                                {copiedId === `new:${block.key}` ? (
+                                {copiedId === `new:${uid}` ? (
                                   <Check size={13} strokeWidth={2} />
                                 ) : (
                                   <Copy size={13} strokeWidth={1.7} />
                                 )}
-                                <span>{isEn ? 'Copy replacement' : 'Kopiraj novo'}</span>
+                                <span>{isEn ? 'Copy new' : 'Kopiraj novo'}</span>
                               </button>
                             )}
 
                             <button
                               className={`btn btn-sm ${isPasted ? 'btn-done-pill' : 'btn-ghost'}`}
-                              onClick={() => togglePasted(block.key)}
+                              onClick={() => togglePasted(group.file, block.key)}
                             >
                               <Check size={13} strokeWidth={2.2} />
-                              <span>{isPasted ? (isEn ? 'Done' : 'Opravljeno') : isEn ? 'Mark done' : 'Opravljeno'}</span>
+                              <span>{isEn ? 'Done' : 'Opravljeno'}</span>
                             </button>
                           </div>
                         </div>
 
-                        {/* Coding-Tool Style Red (−) / Green (+) Rows */}
                         <div className="code-diff-rows">
                           {block.oldText && (
                             <div className="code-diff-line is-del">
@@ -397,10 +362,10 @@ export function RevisionsView(props: RevisionsViewProps) {
                     );
                   })}
                 </div>
-              )}
-            </>
-          )}
-        </section>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
     </main>
   );
