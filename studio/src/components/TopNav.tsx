@@ -1,10 +1,9 @@
 import {
   BookOpen,
+  Compass,
   FileText,
   GitCompare,
-  Home,
   Moon,
-  ShieldCheck,
   Sun,
 } from 'lucide-react';
 import type { AppTab, Lang, Theme } from '../types';
@@ -53,7 +52,7 @@ export function TopNav(props: TopNavProps) {
             role="tab"
             aria-selected={props.activeTab === 'home'}
           >
-            <Home size={14} strokeWidth={1.6} />
+            <Compass size={14} strokeWidth={1.6} />
             <span>{s.tabHome}</span>
           </button>
           <button
@@ -76,15 +75,6 @@ export function TopNav(props: TopNavProps) {
             {props.openTicketCount > 0 && (
               <span className="tab-pill mono-num">{props.openTicketCount}</span>
             )}
-          </button>
-          <button
-            className={`segmented-btn ${props.activeTab === 'checks' ? 'is-active' : ''}`}
-            onClick={() => props.onTabChange('checks')}
-            role="tab"
-            aria-selected={props.activeTab === 'checks'}
-          >
-            <ShieldCheck size={14} strokeWidth={1.6} />
-            <span>{s.tabChecks}</span>
           </button>
         </div>
       </nav>

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { TopNav } from './components/TopNav';
+import { OnboardingWizard } from './components/OnboardingWizard';
 import { HomeView } from './components/HomeView';
 import { ChaptersView } from './components/ChaptersView';
 import { RevisionsView } from './components/RevisionsView';
@@ -24,6 +26,16 @@ declare global {
   }
 }
 
+function classifyFolderForFile(fileName: string): string {
+  const lower = fileName.toLowerCase();
+  const ext = lower.includes('.') ? lower.slice(lower.lastIndexOf('.') + 1) : '';
+  if (/(dispozic|prijav|sklep|proposal|approval)/i.test(lower)) return 'official';
+  if (ext === 'docx' || /(pravil|navodil|predlog|smernic|template|rules|guideline)/i.test(lower)) return 'rules';
+  if (/(mentor|dkum|rul|diplom|magistr|thesis)/i.test(lower)) return 'mentor';
+  if (['csv', 'xlsx', 'xls', 'png', 'jpg', 'jpeg', 'svg', 'webp', 'tsv'].includes(ext)) return 'data';
+  return 'literature';
+}
+
 export function App() {
   const boot = typeof window !== 'undefined' ? window.__INITIAL_WORKSPACE__ || null : null;
 
@@ -45,7 +57,7 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<AppTab>(() => {
     const p = new URLSearchParams(window.location.search).get('tab');
-    if (p === 'home' || p === 'chapters' || p === 'revisions' || p === 'checks') return p;
+    if (p === 'home' || p === 'chapters' || p === 'revisions') return p;
     return 'home';
   });
 
@@ -54,13 +66,28 @@ export function App() {
   const [activeContent, setActiveContent] = useState<string>(boot?.initialChapter?.content || '');
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const [externalUpdatePending, setExternalUpdatePending] = useState(false);
+  const [aiLiveDetected, setAiLiveDetected] = useState<boolean>(
+    () => localStorage.getItem('diploma-os-ai-connected') === '1'
+  );
 
   const [previewFile, setPreviewFile] = useState<ActivePreviewFile | null>(null);
   const [previewExpanded, setPreviewExpanded] = useState(false);
 
   const [checks, setChecks] = useState<ChecksResult | null>(null);
   const [checksLoading, setChecksLoading] = useState(false);
-  const [modal, setModal] = useState<'project' | 'export' | null>(null);
+  const [modal, setModal] = useState<'project' | 'export' | 'checks' | null>(null);
+  const [showWizard, setShowWizard] = useState<boolean>(() => {
+    const qp = new URLSearchParams(window.location.search).get('wizard');
+    if (qp === '1') return true;
+    if (qp === '0') return false;
+    if (localStorage.getItem('diploma-os-wizard-done') === '1') return false;
+    const isFresh =
+      boot &&
+      !boot.meta.university &&
+      !boot.meta.titleLocal &&
+      boot.chapters.length === 0;
+    return Boolean(isFresh);
+  });
   const [toast, setToast] = useState<string | null>(null);
 
   // Per-file pending save tracker — prevents cross-chapter overwrites on fast switching
@@ -102,7 +129,6 @@ export function App() {
 
   const selectChapter = useCallback(
     async (file: string, bypassCache = false) => {
-      // Flush any unsaved edits to the PREVIOUS chapter before loading the next one
       await flushPendingSave();
 
       const cached = !bypassCache ? api.getCachedChapter(file) : undefined;
@@ -147,6 +173,11 @@ export function App() {
       try {
         const payload = JSON.parse((ev as MessageEvent).data) as { files: string[]; external: boolean };
         if (!payload.external) return;
+        // External write detected (AI updated _sistem/ or 04_Poglavja/) -> auto-mark AI connected!
+        if (payload.files.some((f) => f.startsWith('_sistem/') || f.startsWith('04_Poglavja/'))) {
+          setAiLiveDetected(true);
+          localStorage.setItem('diploma-os-ai-connected', '1');
+        }
         refreshWorkspace(false);
         const cur = activeFileRef.current;
         if (cur && payload.files.some((f) => f.endsWith(cur))) {
@@ -229,6 +260,29 @@ export function App() {
     );
   };
 
+  const handleUploadSmartFiles = async (files: FileList | File[]) => {
+    const list = Array.from(files);
+    const results: { name: string; folderLabel: string }[] = [];
+    const folderLookup = new Map((workspace?.folders || []).map((f) => [f.id, f]));
+
+    for (const f of list) {
+      const targetId = classifyFolderForFile(f.name);
+      await api.uploadFile(targetId, f);
+      const folder = folderLookup.get(targetId);
+      results.push({
+        name: f.name,
+        folderLabel: folder ? (lang === 'en' ? folder.labelEn : folder.labelSl) : targetId,
+      });
+    }
+    await refreshWorkspace(false);
+    showToast(
+      lang === 'en'
+        ? `Sorted ${list.length} file${list.length > 1 ? 's' : ''} automatically`
+        : `Samodejno razvrščenih datotek: ${list.length}`
+    );
+    return results;
+  };
+
   const handleDeleteFile = async (folderId: string, fileName: string) => {
     await api.deleteFile(folderId, fileName);
     await refreshWorkspace(false);
@@ -261,8 +315,37 @@ export function App() {
     }
   };
 
+  const handleOpenChecksModal = () => {
+    setModal('checks');
+    if (!checks) {
+      handleRunChecks();
+    }
+  };
+
   if (!workspace) {
     return <div className="app-shell" />;
+  }
+
+  if (showWizard) {
+    return (
+      <>
+        <OnboardingWizard
+          lang={lang}
+          onLangChange={setLang}
+          rootDir={workspace.rootDir}
+          folders={workspace.folders}
+          aiLiveDetected={aiLiveDetected}
+          onUploadSmartFiles={handleUploadSmartFiles}
+          onRevealFolder={() => api.revealFolder()}
+          onFinish={() => {
+            localStorage.setItem('diploma-os-wizard-done', '1');
+            setShowWizard(false);
+          }}
+          onToast={showToast}
+        />
+        {toast && <div className="toast">{toast}</div>}
+      </>
+    );
   }
 
   const openTicketCount = workspace.tickets.filter((tk) => !tk.done).length;
@@ -278,9 +361,6 @@ export function App() {
         onTabChange={async (tab) => {
           await flushPendingSave();
           setActiveTab(tab);
-          if (tab === 'checks' && !checks) {
-            handleRunChecks();
-          }
         }}
         saveState={saveState}
         openTicketCount={openTicketCount}
@@ -298,15 +378,15 @@ export function App() {
                 folders={workspace.folders}
                 readiness={workspace.readiness}
                 snapshots={workspace.snapshots}
+                tickets={workspace.tickets}
+                aiLiveDetected={aiLiveDetected}
                 onOpenProjectSetup={() => setModal('project')}
+                onOpenWizard={() => setShowWizard(true)}
                 onSeedDefaults={handleSeedDefaults}
                 onGoToChapters={() => setActiveTab('chapters')}
                 onGoToRevisions={() => setActiveTab('revisions')}
-                onGoToChecks={() => {
-                  setActiveTab('checks');
-                  if (!checks) handleRunChecks();
-                }}
                 onUploadFiles={handleUploadFiles}
+                onUploadSmartFiles={handleUploadSmartFiles}
                 onDeleteFile={handleDeleteFile}
                 onPreviewFile={(folder, file) =>
                   setPreviewFile({
@@ -326,6 +406,7 @@ export function App() {
               <ChaptersView
                 lang={lang}
                 chapters={workspace.chapters}
+                folders={workspace.folders}
                 activeFile={activeFile}
                 content={activeContent}
                 paperFont={paperFont}
@@ -339,6 +420,16 @@ export function App() {
                 onDismissExternal={() => setExternalUpdatePending(false)}
                 onQuickSnapshot={() => handleCreateSnapshot()}
                 onOpenExport={() => setModal('export')}
+                onOpenChecks={handleOpenChecksModal}
+                onPreviewFile={(folder, file) =>
+                  setPreviewFile({
+                    folderId: folder.id,
+                    folderLabel: lang === 'en' ? folder.labelEn : folder.labelSl,
+                    name: file.name,
+                    ext: file.ext,
+                    size: file.size,
+                  })
+                }
                 onToast={showToast}
               />
             )}
@@ -359,21 +450,6 @@ export function App() {
                 }}
                 onCreateSnapshot={handleCreateSnapshot}
                 onRestoreChapter={handleRestoreChapter}
-                onToast={showToast}
-              />
-            )}
-
-            {activeTab === 'checks' && (
-              <ChecksView
-                lang={lang}
-                checks={checks}
-                checksLoading={checksLoading}
-                sources={workspace.sources}
-                onRunChecks={handleRunChecks}
-                onAddSource={async (payload) => {
-                  const res = await api.addSource(payload);
-                  setWorkspace((prev) => (prev ? { ...prev, sources: res.sources } : prev));
-                }}
                 onToast={showToast}
               />
             )}
@@ -420,6 +496,32 @@ export function App() {
           }}
           onClose={() => setModal(null)}
         />
+      )}
+
+      {modal === 'checks' && (
+        <div className="modal-backdrop" onClick={() => setModal(null)}>
+          <div className="checks-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="icon-btn checks-modal-close"
+              onClick={() => setModal(null)}
+              aria-label="Close"
+            >
+              <X size={16} strokeWidth={1.8} />
+            </button>
+            <ChecksView
+              lang={lang}
+              checks={checks}
+              checksLoading={checksLoading}
+              sources={workspace.sources}
+              onRunChecks={handleRunChecks}
+              onAddSource={async (payload) => {
+                const res = await api.addSource(payload);
+                setWorkspace((prev) => (prev ? { ...prev, sources: res.sources } : prev));
+              }}
+              onToast={showToast}
+            />
+          </div>
+        </div>
       )}
 
       {toast && <div className="toast">{toast}</div>}

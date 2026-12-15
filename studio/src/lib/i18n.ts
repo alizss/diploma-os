@@ -3,8 +3,8 @@ import type { Lang } from '../types';
 export const STRINGS = {
   sl: {
     appName: 'Diploma OS',
-    tabHome: 'Domov',
-    tabChapters: 'Poglavja',
+    tabHome: 'Naprej',
+    tabChapters: 'Naloga',
     tabRevisions: 'Popravki',
     tabChecks: 'Preveri',
     saved: 'Shranjeno',
@@ -123,8 +123,8 @@ export const STRINGS = {
   },
   en: {
     appName: 'Diploma OS',
-    tabHome: 'Home',
-    tabChapters: 'Chapters',
+    tabHome: 'Next',
+    tabChapters: 'Thesis',
     tabRevisions: 'Revisions',
     tabChecks: 'Checks',
     saved: 'Saved',

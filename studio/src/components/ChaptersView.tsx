@@ -16,6 +16,8 @@ import {
   Download,
   Eye,
   FilePlus,
+  FileText,
+  FolderOpen,
   Heading1,
   Heading2,
   Heading3,
@@ -26,17 +28,19 @@ import {
   Plus,
   Quote,
   Redo2,
+  ShieldCheck,
   Table as TableIcon,
   Underline as UnderlineIcon,
   Undo2,
 } from 'lucide-react';
-import type { ChapterSummary, Lang, PaperFont } from '../types';
+import type { ChapterSummary, FolderInfo, Lang, PaperFont } from '../types';
 import { t } from '../lib/i18n';
 import { copyMarkdownForWord, htmlToMarkdown, markdownToHtml } from '../lib/markdown';
 
 interface ChaptersViewProps {
   lang: Lang;
   chapters: ChapterSummary[];
+  folders: FolderInfo[];
   activeFile: string | null;
   content: string;
   paperFont: PaperFont;
@@ -50,18 +54,34 @@ interface ChaptersViewProps {
   onDismissExternal: () => void;
   onQuickSnapshot: () => void;
   onOpenExport: () => void;
+  onOpenChecks: () => void;
+  onPreviewFile: (folder: FolderInfo, file: { name: string; ext: string; size: number }) => void;
   onToast: (msg: string) => void;
 }
 
 export function ChaptersView(props: ChaptersViewProps) {
   const s = t(props.lang);
+  const isEn = props.lang === 'en';
   const [previewA4, setPreviewA4] = useState(false);
   const [copiedJustNow, setCopiedJustNow] = useState(false);
+  const [showFilesMenu, setShowFilesMenu] = useState(false);
+  const filesMenuRef = useRef<HTMLDivElement>(null);
   const activeFileRef = useRef<string | null>(props.activeFile);
   const lastLoadedRef = useRef<{ file: string | null; md: string }>({ file: null, md: '' });
   const suppressUpdateRef = useRef(false);
 
   activeFileRef.current = props.activeFile;
+
+  useEffect(() => {
+    if (!showFilesMenu) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (filesMenuRef.current && !filesMenuRef.current.contains(e.target as Node)) {
+        setShowFilesMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [showFilesMenu]);
 
   const editor = useEditor({
     extensions: [
@@ -95,7 +115,6 @@ export function ChaptersView(props: ChaptersViewProps) {
       suppressUpdateRef.current = true;
       lastLoadedRef.current = { file: props.activeFile, md: props.content };
       editor.commands.setContent(markdownToHtml(props.content), false);
-      // Release guard after microtask
       queueMicrotask(() => {
         suppressUpdateRef.current = false;
       });
@@ -134,6 +153,9 @@ export function ChaptersView(props: ChaptersViewProps) {
 
   const wordCount = props.content.trim() ? props.content.trim().split(/\s+/).length : 0;
   const pageCount = Math.max(0.1, Math.round((wordCount / 300) * 10) / 10);
+  const allFiles = props.folders.flatMap((folder) =>
+    folder.files.map((file) => ({ folder, file }))
+  );
 
   return (
     <div className="two-col-shell">
@@ -265,23 +287,70 @@ export function ChaptersView(props: ChaptersViewProps) {
           ) : (
             <div className="toolbar-group" style={{ gap: 8 }}>
               <span className="panel-title">{s.a4Preview}</span>
-              <span className="save-status mono-num">
-                Times New Roman · 12 pt · 1.5×
-              </span>
+              <span className="save-status mono-num">Times New Roman · 12 pt · 1.5×</span>
             </div>
           )}
 
-          <div className="toolbar-group" style={{ gap: 8 }}>
-            <span className="save-status mono-num">
+          <div className="toolbar-group" style={{ gap: 6 }}>
+            <span className="save-status mono-num" style={{ marginRight: 4 }}>
               {wordCount.toLocaleString()} {s.words} · {pageCount} {s.pages}
             </span>
 
+            {/* Quick PDF / Materials Peek */}
+            <div ref={filesMenuRef} style={{ position: 'relative' }}>
+              <button
+                className={`btn btn-ghost btn-sm ${showFilesMenu ? 'is-active' : ''}`}
+                onClick={() => setShowFilesMenu((v) => !v)}
+                title={isEn ? 'Open PDFs & files side-by-side' : 'Odpri PDF-je in gradiva ob strani'}
+              >
+                <FolderOpen size={13} strokeWidth={1.6} />
+                <span>{isEn ? 'Files' : 'Gradiva'}</span>
+              </button>
+
+              {showFilesMenu && (
+                <div className="materials-popover">
+                  <div className="materials-popover-head">
+                    {isEn ? 'Open side-by-side' : 'Odpri ob strani'}
+                  </div>
+                  {allFiles.length === 0 ? (
+                    <div className="panel-muted" style={{ padding: '10px 12px', fontSize: 12 }}>
+                      {isEn ? 'No files uploaded yet.' : 'Še ni naloženih gradiv.'}
+                    </div>
+                  ) : (
+                    <div className="materials-popover-list">
+                      {allFiles.map(({ folder, file }) => (
+                        <button
+                          key={`${folder.id}:${file.name}`}
+                          className="materials-popover-item"
+                          onClick={() => {
+                            props.onPreviewFile(folder, file);
+                            setShowFilesMenu(false);
+                          }}
+                        >
+                          <FileText size={13} strokeWidth={1.6} style={{ color: 'var(--accent-ink)', flex: 'none' }} />
+                          <span className="materials-popover-name">{file.name}</span>
+                          <span className="materials-popover-folder">
+                            {isEn ? folder.labelEn : folder.labelSl}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             <button
-              className={`btn btn-secondary btn-sm ${previewA4 ? 'is-active' : ''}`}
+              className={`btn btn-ghost btn-sm ${previewA4 ? 'is-active' : ''}`}
               onClick={() => setPreviewA4((v) => !v)}
             >
               <Eye size={13} strokeWidth={1.6} />
-              <span>{previewA4 ? s.backToEdit : s.a4Preview}</span>
+              <span>{previewA4 ? s.backToEdit : 'A4'}</span>
+            </button>
+
+            <button className="btn btn-secondary btn-sm" onClick={props.onOpenChecks}>
+              <ShieldCheck size={13} strokeWidth={1.6} />
+              <span>{s.tabChecks}</span>
             </button>
 
             <button className="btn btn-secondary btn-sm" onClick={props.onQuickSnapshot}>

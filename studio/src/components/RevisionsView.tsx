@@ -54,6 +54,7 @@ export function RevisionsView(props: RevisionsViewProps) {
   const [snapNote, setSnapNote] = useState('');
   const [selectedSnapshot, setSelectedSnapshot] = useState<string>(props.snapshots[0]?.id || '');
   const [selectedChapter, setSelectedChapter] = useState<string>(props.chapters[0]?.file || '');
+  const [chapterChangeCounts, setChapterChangeCounts] = useState<Record<string, number>>({});
   const [oldContent, setOldContent] = useState<string>('');
   const [currentContent, setCurrentContent] = useState<string>('');
   const [pastedMap, setPastedMap] = useState<Record<string, boolean>>(() => {
@@ -71,6 +72,33 @@ export function RevisionsView(props: RevisionsViewProps) {
   useEffect(() => {
     if (!selectedChapter && props.chapters[0]) setSelectedChapter(props.chapters[0].file);
   }, [props.chapters, selectedChapter]);
+
+  useEffect(() => {
+    if (!selectedSnapshot || props.chapters.length === 0) return;
+    let active = true;
+    // Pre-scan all chapters against selectedSnapshot (<15ms local) to badge changed counts & auto-pick first changed chapter
+    Promise.all(
+      props.chapters.map(async (ch) => {
+        const [snapRes, curRes] = await Promise.all([
+          api.getSnapshotChapter(selectedSnapshot, ch.file).catch(() => ({ content: '' })),
+          api.getChapter(ch.file, true).catch(() => ({ content: '' })),
+        ]);
+        return [ch.file, computeChangedBlocks(snapRes.content || '', curRes.content || '').length] as const;
+      })
+    ).then((pairs) => {
+      if (!active) return;
+      const counts: Record<string, number> = {};
+      for (const [f, c] of pairs) counts[f] = c;
+      setChapterChangeCounts(counts);
+      const firstChanged = pairs.find(([, c]) => c > 0)?.[0];
+      if (firstChanged && (counts[selectedChapter] ?? 0) === 0) {
+        setSelectedChapter(firstChanged);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedSnapshot, props.chapters]);
 
   useEffect(() => {
     if (!selectedSnapshot || !selectedChapter) return;
@@ -221,11 +249,15 @@ export function RevisionsView(props: RevisionsViewProps) {
                     value={selectedChapter}
                     onChange={(e) => setSelectedChapter(e.target.value)}
                   >
-                    {props.chapters.map((ch) => (
-                      <option key={ch.file} value={ch.file}>
-                        {ch.title}
-                      </option>
-                    ))}
+                    {props.chapters.map((ch) => {
+                      const cnt = chapterChangeCounts[ch.file];
+                      return (
+                        <option key={ch.file} value={ch.file}>
+                          {ch.title}
+                          {cnt && cnt > 0 ? ` (${cnt})` : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
 

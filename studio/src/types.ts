@@ -1,7 +1,7 @@
 export type Lang = 'sl' | 'en';
 export type Theme = 'light' | 'dark';
 export type PaperFont = 'serif' | 'sans';
-export type AppTab = 'home' | 'chapters' | 'revisions' | 'checks';
+export type AppTab = 'home' | 'chapters' | 'revisions';
 
 export interface ProjectMeta {
   status: string;
