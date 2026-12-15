@@ -5,14 +5,12 @@ import { ChaptersView } from './components/ChaptersView';
 import { FilesSidebar } from './components/FilesSidebar';
 import { RevisionsView } from './components/RevisionsView';
 import { FileViewer, type ActivePreviewFile } from './components/FileViewer';
-import { ProjectModal } from './components/Modals';
 import { api } from './lib/api';
 import { countWordsFromText } from './lib/markdown';
 import type {
   AppTab,
   Lang,
   PaperFont,
-  ProjectMeta,
   Theme,
   WorkspaceData,
 } from './types';
@@ -90,7 +88,6 @@ export function App() {
   });
   const [previewSplit, setPreviewSplit] = useState(true);
 
-  const [modal, setModal] = useState<'project' | null>(null);
   const [showWizard, setShowWizard] = useState<boolean>(() => {
     const qp = new URLSearchParams(window.location.search).get('wizard');
     if (qp === '1') return true;
@@ -339,13 +336,6 @@ export function App() {
     await refreshWorkspace(false);
   };
 
-  const handleCreateSnapshot = async (note?: string) => {
-    await flushPendingSave();
-    const snap = await api.createSnapshot(undefined, note);
-    await refreshWorkspace(false);
-    showToast(`${lang === 'en' ? 'Saved' : 'Shranjeno'} ${snap.label}`);
-  };
-
   const handleRestoreChapter = async (snapshotId: string, file: string) => {
     await api.restoreSnapshotChapter(snapshotId, file);
     if (activeFile === file) {
@@ -431,7 +421,6 @@ export function App() {
             onChangeMarkdown={handleChangeMarkdown}
             onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
             onDismissExternal={() => setExternalUpdatePending(false)}
-            onOpenProjectSetup={() => setModal('project')}
             onToast={showToast}
           />
         )}
@@ -443,14 +432,22 @@ export function App() {
             snapshots={workspace.snapshots}
             tickets={workspace.tickets}
             onAddMentorFeedback={async (text) => {
+              // Silently save a snapshot right before mentor edits start so diffs work automatically
+              if (workspace.chapters.length > 0) {
+                await flushPendingSave();
+                await api.createSnapshot(
+                  undefined,
+                  lang === 'en' ? 'Before advisor revisions' : 'Pred popravki mentorja'
+                );
+              }
               const res = await api.addMentorFeedback(text);
+              await refreshWorkspace(false);
               setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
             }}
             onToggleTicket={async (id) => {
               const res = await api.toggleMentorTicket(id);
               setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
             }}
-            onCreateSnapshot={handleCreateSnapshot}
             onRestoreChapter={handleRestoreChapter}
             onToast={showToast}
           />
@@ -491,19 +488,6 @@ export function App() {
           />
         )}
       </div>
-
-      {modal === 'project' && (
-        <ProjectModal
-          lang={lang}
-          meta={workspace.meta}
-          onSave={async (patch: Partial<ProjectMeta>) => {
-            await api.updateContext(patch);
-            await refreshWorkspace(false);
-            showToast(lang === 'en' ? 'Thesis details saved' : 'Podatki naloge shranjeni');
-          }}
-          onClose={() => setModal(null)}
-        />
-      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>

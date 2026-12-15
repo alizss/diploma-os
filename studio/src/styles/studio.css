@@ -2808,28 +2808,13 @@ select:focus-visible {
   z-index: 10;
 }
 
-/* --- Left Chapter Rail Thesis Header --- */
-.rail-thesis-card {
-  width: 100%;
-  text-align: left;
-  padding: 8px 10px 10px;
-  border-radius: var(--r-sm);
+/* --- Left Chapter Rail Thesis Header (read-only from _sistem/CONTEXT.md) --- */
+.rail-thesis-static {
+  padding: 6px 10px 10px;
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  transition: background-color var(--t-fast) var(--ease);
-}
-
-.rail-thesis-card:hover {
-  background: var(--bg-hover);
-}
-
-.rail-thesis-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
 }
 
 .rail-thesis-title {

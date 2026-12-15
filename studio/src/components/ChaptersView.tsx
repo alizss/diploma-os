@@ -14,7 +14,6 @@ import {
   Copy,
   Eye,
   FilePlus,
-  Pencil,
   Plus,
 } from 'lucide-react';
 import type { ChapterSummary, Lang, PaperFont, ProjectMeta } from '../types';
@@ -39,7 +38,6 @@ interface ChaptersViewProps {
   onChangeMarkdown: (file: string, md: string) => void;
   onReloadExternal: () => void;
   onDismissExternal: () => void;
-  onOpenProjectSetup: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -98,7 +96,7 @@ export function ChaptersView(props: ChaptersViewProps) {
     window.setTimeout(() => setCopiedJustNow(false), 1800);
   };
 
-  const thesisTitle = props.meta.titleLocal || props.meta.titleEn || s.untitledThesis;
+  const thesisTitle = props.meta.titleLocal || props.meta.titleEn || '';
   const wordCount = props.content.trim() ? props.content.trim().split(/\s+/).length : 0;
   const pageCount = Math.max(0.1, Math.round((wordCount / 300) * 10) / 10);
 
@@ -107,17 +105,16 @@ export function ChaptersView(props: ChaptersViewProps) {
       {/* Calm Left Chapter Rail (direct flex sibling so Editor + PDF split 50/50 cleanly) */}
       {!props.hideRail && (
         <aside className="chapter-rail">
-          <button className="rail-thesis-card" onClick={props.onOpenProjectSetup} title={s.editThesisInfo}>
-            <div className="rail-thesis-row">
-              <span className="rail-thesis-title">{thesisTitle}</span>
-              <Pencil size={12} strokeWidth={1.6} className="rail-thesis-edit" />
+          {thesisTitle && (
+            <div className="rail-thesis-static">
+              <span className="rail-thesis-title" title={thesisTitle}>{thesisTitle}</span>
+              {props.meta.university && (
+                <span className="rail-thesis-sub">{props.meta.university}</span>
+              )}
             </div>
-            {props.meta.university && (
-              <span className="rail-thesis-sub">{props.meta.university}</span>
-            )}
-          </button>
+          )}
 
-          <div className="sidebar-section-header" style={{ padding: '10px 8px 6px' }}>
+          <div className="sidebar-section-header" style={{ padding: thesisTitle ? '10px 8px 6px' : '4px 8px 6px' }}>
             <span className="sidebar-section-label">{s.chapters}</span>
             <button className="btn btn-ghost btn-sm" style={{ height: 24, padding: '0 6px' }} onClick={props.onCreateChapter}>
               <Plus size={14} strokeWidth={1.6} />

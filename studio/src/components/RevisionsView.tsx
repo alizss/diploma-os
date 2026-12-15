@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { diffWords } from 'diff';
-import { Check, Copy, History, Plus, RotateCcw } from 'lucide-react';
+import { Check, Copy, Plus, RotateCcw } from 'lucide-react';
 import type { ChapterSummary, Lang, MentorTicket, SnapshotRecord } from '../types';
 import { t } from '../lib/i18n';
 import { api } from '../lib/api';
@@ -13,7 +13,6 @@ interface RevisionsViewProps {
   tickets: MentorTicket[];
   onAddMentorFeedback: (text: string) => Promise<void>;
   onToggleTicket: (id: string) => Promise<void>;
-  onCreateSnapshot: (note: string) => Promise<void>;
   onRestoreChapter: (snapshotId: string, file: string) => Promise<void>;
   onToast: (msg: string) => void;
 }
@@ -50,8 +49,8 @@ function computeChangedBlocks(oldMd: string, newMd: string): ChangedBlock[] {
 
 export function RevisionsView(props: RevisionsViewProps) {
   const s = t(props.lang);
+  const isEn = props.lang === 'en';
   const [mentorInput, setMentorInput] = useState('');
-  const [snapNote, setSnapNote] = useState('');
   const [selectedSnapshot, setSelectedSnapshot] = useState<string>(props.snapshots[0]?.id || '');
   const [selectedChapter, setSelectedChapter] = useState<string>(props.chapters[0]?.file || '');
   const [chapterChangeCounts, setChapterChangeCounts] = useState<Record<string, number>>({});
@@ -191,38 +190,28 @@ export function RevisionsView(props: RevisionsViewProps) {
           )}
         </section>
 
-        {/* Right Column: Versions & Changed Blocks Ready to Copy to Word */}
+        {/* Right Column: Automatic Changes Ready to Copy to Word */}
         <section className="surface-section">
-          <div className="section-header-row" style={{ marginBottom: 12 }}>
+          <div className="section-header-row" style={{ marginBottom: 14 }}>
             <div>
-              <h2 className="section-heading">{s.versionsTitle}</h2>
-              <p className="panel-muted" style={{ margin: '2px 0 0' }}>{s.versionsSub}</p>
+              <h2 className="section-heading">
+                {isEn ? 'Changed paragraphs for Word' : 'Spremenjeni odstavki za Word'}
+              </h2>
+              <p className="panel-muted" style={{ margin: '2px 0 0' }}>
+                {isEn
+                  ? 'Saved automatically when you add advisor feedback — copy only what changed.'
+                  : 'Shrani se samodejno, ko prilepiš pripombe mentorja — kopiraj samo spremembe.'}
+              </p>
             </div>
           </div>
 
-          {/* Save New Version Bar */}
-          <div className="snapshot-bar">
-            <input
-              className="input"
-              placeholder={s.snapshotNotePlaceholder}
-              value={snapNote}
-              onChange={(e) => setSnapNote(e.target.value)}
-            />
-            <button
-              className="btn btn-primary"
-              onClick={async () => {
-                await props.onCreateSnapshot(snapNote);
-                setSnapNote('');
-              }}
-            >
-              <History size={14} strokeWidth={1.7} />
-              <span>{s.createSnapshotBtn}</span>
-            </button>
-          </div>
-
           {props.snapshots.length === 0 ? (
-            <div className="panel-card" style={{ marginTop: 14 }}>
-              <p className="panel-muted" style={{ margin: 0 }}>{s.noSnapshotsYet}</p>
+            <div className="panel-card">
+              <p className="panel-muted" style={{ margin: 0 }}>
+                {isEn
+                  ? 'Paste your advisor’s comments on the left — a restore point is saved automatically before edits begin, so every changed paragraph shows up right here.'
+                  : 'Prilepi pripombe mentorja na levi — stanje se samodejno shrani pred popravki, nato pa se tukaj pokažejo vsi spremenjeni odstavki.'}
+              </p>
             </div>
           ) : (
             <>
