@@ -41,7 +41,7 @@ interface ChaptersViewProps {
   onToast: (msg: string) => void;
 }
 
-type ViewMode = 'rich' | 'md' | 'a4';
+type ViewMode = 'rich' | 'md';
 
 export function ChaptersView(props: ChaptersViewProps) {
   const s = t(props.lang);
@@ -210,15 +210,6 @@ export function ChaptersView(props: ChaptersViewProps) {
                   >
                     MD
                   </button>
-                  <button
-                    className={`segmented-btn ${viewMode === 'a4' ? 'is-active' : ''}`}
-                    style={{ padding: '0 9px' }}
-                    onClick={() => setViewMode('a4')}
-                    role="tab"
-                    aria-selected={viewMode === 'a4'}
-                  >
-                    A4
-                  </button>
                 </div>
 
                 {!props.compactToolbar && (
@@ -274,16 +265,6 @@ export function ChaptersView(props: ChaptersViewProps) {
                     }}
                   />
                 </div>
-              )}
-
-              {viewMode === 'a4' && (
-                <section
-                  className="a4-page"
-                  style={{ fontFamily: "'Times New Roman', Times, Georgia, serif", fontSize: '12pt', lineHeight: 1.5 }}
-                >
-                  <div className="a4-body" dangerouslySetInnerHTML={{ __html: markdownToHtml(props.content) }} />
-                  <div className="a4-footer mono-num">1</div>
-                </section>
               )}
             </div>
           </>
