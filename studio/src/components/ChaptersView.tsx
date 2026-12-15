@@ -12,10 +12,8 @@ import {
   BookOpen,
   Check,
   Copy,
-  Download,
   Eye,
   FilePlus,
-  History,
   Pencil,
   Plus,
 } from 'lucide-react';
@@ -41,8 +39,6 @@ interface ChaptersViewProps {
   onChangeMarkdown: (file: string, md: string) => void;
   onReloadExternal: () => void;
   onDismissExternal: () => void;
-  onQuickSnapshot: () => void;
-  onOpenExport: () => void;
   onOpenProjectSetup: () => void;
   onToast: (msg: string) => void;
 }
@@ -213,26 +209,12 @@ export function ChaptersView(props: ChaptersViewProps) {
 
               <div className="toolbar-group" style={{ gap: 6 }}>
                 <button
-                  className={props.compactToolbar ? 'icon-btn' : 'btn btn-secondary btn-sm'}
-                  style={props.compactToolbar ? { width: 28, height: 28 } : undefined}
-                  onClick={props.onQuickSnapshot}
-                  title={s.saveVersion}
-                >
-                  <History size={14} strokeWidth={1.6} />
-                  {!props.compactToolbar && <span>{s.saveVersion}</span>}
-                </button>
-
-                <button
                   className="btn btn-primary btn-sm"
                   onClick={handleCopyForWord}
                   title={s.copyForWord}
                 >
                   {copiedJustNow ? <Check size={14} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.7} />}
                   <span>{props.compactToolbar ? (isEn ? 'Copy' : 'Kopiraj') : s.copyForWord}</span>
-                </button>
-
-                <button className="icon-btn" style={{ width: 28, height: 28 }} onClick={props.onOpenExport} title={s.exportDocx}>
-                  <Download size={14} strokeWidth={1.6} />
                 </button>
               </div>
             </div>

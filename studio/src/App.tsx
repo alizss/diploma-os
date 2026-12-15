@@ -5,7 +5,7 @@ import { ChaptersView } from './components/ChaptersView';
 import { FilesSidebar } from './components/FilesSidebar';
 import { RevisionsView } from './components/RevisionsView';
 import { FileViewer, type ActivePreviewFile } from './components/FileViewer';
-import { ExportModal, ProjectModal } from './components/Modals';
+import { ProjectModal } from './components/Modals';
 import { api } from './lib/api';
 import { countWordsFromText } from './lib/markdown';
 import type {
@@ -90,7 +90,7 @@ export function App() {
   });
   const [previewSplit, setPreviewSplit] = useState(true);
 
-  const [modal, setModal] = useState<'project' | 'export' | null>(null);
+  const [modal, setModal] = useState<'project' | null>(null);
   const [showWizard, setShowWizard] = useState<boolean>(() => {
     const qp = new URLSearchParams(window.location.search).get('wizard');
     if (qp === '1') return true;
@@ -431,8 +431,6 @@ export function App() {
             onChangeMarkdown={handleChangeMarkdown}
             onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
             onDismissExternal={() => setExternalUpdatePending(false)}
-            onQuickSnapshot={() => handleCreateSnapshot()}
-            onOpenExport={() => setModal('export')}
             onOpenProjectSetup={() => setModal('project')}
             onToast={showToast}
           />
@@ -502,21 +500,6 @@ export function App() {
             await api.updateContext(patch);
             await refreshWorkspace(false);
             showToast(lang === 'en' ? 'Thesis details saved' : 'Podatki naloge shranjeni');
-          }}
-          onClose={() => setModal(null)}
-        />
-      )}
-
-      {modal === 'export' && (
-        <ExportModal
-          lang={lang}
-          activeFile={activeFile}
-          settings={workspace.settings}
-          onExport={async (opts) => {
-            await flushPendingSave();
-            const res = await api.exportDocx(opts);
-            await refreshWorkspace(false);
-            return res;
           }}
           onClose={() => setModal(null)}
         />
