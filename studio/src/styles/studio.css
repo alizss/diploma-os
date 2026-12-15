@@ -2607,6 +2607,33 @@ select:focus-visible {
   flex-wrap: wrap;
 }
 
+.phase-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.phase-trail-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.phase-trail-item .is-current {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.phase-trail-item .is-past {
+  color: var(--ink-secondary);
+}
+
+.phase-sep {
+  opacity: 0.45;
+}
+
 .focus-heading {
   margin: 0;
   font-size: 22px;

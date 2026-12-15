@@ -122,18 +122,38 @@ export function HomeView(props: HomeViewProps) {
     ].join('\n');
   };
 
-  // Compute the SINGLE next step from real workspace state
+  // Compute the SINGLE next step from real workspace state (strictly aligned with native Diploma OS workflow)
+  const phaseIndex = (() => {
+    if (openTickets > 0 || props.snapshots.length >= 2) return 3; // Popravki
+    if (props.snapshots.length === 1) return 2; // Oddaja V1
+    if (props.chapters.length > 0) return 1; // Pisanje
+    return 0; // Priprava
+  })();
+
+  const phases = isEn
+    ? ['Setup', 'Writing', 'V1 & Word', 'Revisions']
+    : ['Priprava', 'Pisanje', 'V1 & Word', 'Popravki'];
+
+  const slMissingLabel = (n: number) => {
+    if (n === 1) return 'Manjka še 1 gradivo';
+    if (n === 2) return 'Manjkata še 2 gradivi';
+    if (n === 3 || n === 4) return `Manjkajo še ${n} gradiva`;
+    return `Manjka še ${n} gradiv`;
+  };
+
   const nextFocus = (() => {
     if (!aiConnected) {
       return {
-        kicker: isEn ? 'Next step · 1 minute' : 'Naslednji korak · 1 minuta',
+        kicker: isEn ? 'Step 1 · Connect AI' : 'Korak 1 · Poveži AI',
         title: isEn ? 'Connect your AI tool to start' : 'Poveži svoje AI orodje za začetek',
         desc: isEn
           ? 'Open this folder in Cursor, Antigravity, Claude Desktop, or Codex and type "start". Your AI guides the whole thesis natively and syncs live here.'
           : 'Odpri to mapo v Cursor, Antigravity, Claude Desktop ali Codex in napiši »začni«. AI te vodi skozi celotno nalogo, vse pa se v živo prikazuje tukaj.',
         primaryLabel: isEn ? 'Open AI setup guide' : 'Odpri vodič za AI',
+        primaryIcon: 'arrow' as const,
         primaryAction: props.onOpenWizard,
         secondaryLabel: isEn ? 'Copy "start" prompt' : 'Kopiraj ukaz za AI',
+        secondaryIcon: 'copy' as const,
         secondaryAction: () =>
           copyText(
             'ai',
@@ -145,41 +165,45 @@ export function HomeView(props: HomeViewProps) {
 
     if (props.chapters.length === 0 && missing.length > 0) {
       return {
-        kicker: isEn ? 'Next step · Preparation' : 'Naslednji korak · Priprava',
+        kicker: isEn ? 'Next step · Review materials with AI' : 'Naslednji korak · Pregled gradiv z AI',
         title: isEn
-          ? `Add ${missing.length} missing material${missing.length > 1 ? 's' : ''} — or let AI find them`
-          : `Manjka še ${missing.length} gradiv — ali pa ti jih pomaga poiskati AI`,
+          ? `${missing.length} material${missing.length > 1 ? 's' : ''} still missing — let AI help`
+          : `${slMissingLabel(missing.length)} — naj ti pomaga AI`,
         desc: isEn
-          ? `Still missing: ${missing.slice(0, 3).join(' · ')}. Copy the summary below into your AI chat so it checks your files and helps collect the rest.`
-          : `Še manjka: ${missing.slice(0, 3).join(' · ')}. Kopiraj povzetek v klepet z AI, da pregleda tvoja gradiva in pomaga poiskati manjkajoče.`,
-        primaryLabel: isEn ? 'Copy gap analysis for AI' : 'Kopiraj analizo za AI',
+          ? `Missing: ${missing.slice(0, 3).join(' · ')}. Paste this prompt into your AI chat — it reads your uploaded files, extracts faculty rules, and helps find what is missing.`
+          : `Še manjka: ${missing.slice(0, 3).join(' · ')}. Prilepi ukaz v svoj AI — prebral bo tvoja gradiva, izvlekel pravila fakultete in pomagal poiskati manjkajoče.`,
+        primaryLabel: isEn ? 'Copy prompt for AI' : 'Kopiraj ukaz za AI',
+        primaryIcon: 'copy' as const,
         primaryAction: () =>
           copyText(
             'ai',
             buildAiPrompt('start'),
-            isEn ? 'Gap analysis copied — paste into AI' : 'Analiza kopirana — prilepi v svoj AI'
+            isEn ? 'Copied — paste into Cursor / Antigravity / Claude' : 'Kopirano — prilepi v svoj AI klepet'
           ),
-        secondaryLabel: isEn ? 'Drop files' : 'Dodaj gradiva',
+        secondaryLabel: isEn ? 'Drop more files' : 'Dodaj gradiva',
+        secondaryIcon: 'upload' as const,
         secondaryAction: () => triggerUpload('__smart__'),
       };
     }
 
     if (props.chapters.length === 0) {
       return {
-        kicker: isEn ? 'Next step · Start writing' : 'Naslednji korak · Začetek pisanja',
-        title: isEn ? 'Create your chapters and start with Theory' : 'Ustvari poglavja in začni s 3. poglavjem (Teorija)',
+        kicker: isEn ? 'Ready to start · All files in place' : 'Pripravljeno na začetek · Vsa gradiva na mestu',
+        title: isEn ? 'Start your thesis with your AI' : 'Začni pisati nalogo s svojim AI',
         desc: isEn
-          ? 'Create the 8 academic chapters in one click, or type "start" in your AI tool so it drafts the structure with you.'
-          : 'Ustvari pripravljeno strukturo 8 poglavij z enim klikom ali napiši »začni« v svojem AI orodju, da jih pripravi s tabo.',
-        primaryLabel: s.create8Chapters,
-        primaryAction: props.onSeedDefaults,
-        secondaryLabel: isEn ? 'Copy prompt for AI' : 'Kopiraj ukaz za AI',
-        secondaryAction: () =>
+          ? 'All your materials are sorted. Paste this prompt into your AI — it will analyze your faculty rules, mentor style, and sources, then create and draft your chapters live right here.'
+          : 'Vsa gradiva so razvrščena. Prilepi spodnji ukaz v svoj AI — prebral bo pravila fakultete, stil mentorja in vire ter v živo ustvaril in začel pisati poglavja tukaj.',
+        primaryLabel: isEn ? 'Copy "start" prompt for AI' : 'Kopiraj ukaz "začni" za AI',
+        primaryIcon: 'copy' as const,
+        primaryAction: () =>
           copyText(
             'ai',
             buildAiPrompt('start'),
-            isEn ? 'Prompt copied' : 'Ukaz kopiran za AI'
+            isEn ? 'Copied — paste into your AI chat to begin!' : 'Kopirano — prilepi v AI klepet in začnita!'
           ),
+        secondaryLabel: s.create8Chapters,
+        secondaryIcon: 'fileplus' as const,
+        secondaryAction: props.onSeedDefaults,
       };
     }
 
@@ -187,28 +211,32 @@ export function HomeView(props: HomeViewProps) {
       return {
         kicker: isEn ? 'Next step · Advisor feedback' : 'Naslednji korak · Popravki mentorja',
         title: isEn
-          ? `Finish ${openTickets} open advisor note${openTickets > 1 ? 's' : ''} and copy changes to Word`
+          ? `Finish ${openTickets} open advisor note${openTickets > 1 ? 's' : ''}`
           : `Uredi še ${openTickets} ${openTickets === 1 ? 'pripombo' : openTickets === 2 ? 'pripombi' : 'pripombe'} mentorja`,
         desc: isEn
           ? 'Work through your checklist in Revisions, then copy only the changed paragraphs cleanly into your official Word template.'
           : 'V zavihku Popravki obkljukaj rešene pripombe, nato pa z enim klikom kopiraj samo spremenjene odstavke v uradno Word predlogo.',
         primaryLabel: isEn ? `Open Revisions (${openTickets})` : `Odpri Popravke (${openTickets})`,
+        primaryIcon: 'arrow' as const,
         primaryAction: props.onGoToRevisions,
         secondaryLabel: isEn ? 'Open Thesis' : 'Odpri Nalogo',
+        secondaryIcon: 'file' as const,
         secondaryAction: props.onGoToChapters,
       };
     }
 
     if (props.snapshots.length === 0) {
       return {
-        kicker: isEn ? 'Next step · Writing' : 'Naslednji korak · Pisanje',
-        title: isEn ? 'Continue writing your chapters' : 'Nadaljuj pisanje svoje naloge',
+        kicker: isEn ? 'In progress · Writing chapters' : 'V teku · Pisanje poglavij',
+        title: isEn ? 'Continue writing — save V1 when ready' : 'Nadaljuj pisanje — ko bo pripravljeno, shrani V1',
         desc: isEn
-          ? 'Write with your AI or directly in Thesis. When ready for your advisor, run Checks, save V1, and click Copy for Word into your official faculty template.'
-          : 'Piši z AI ali neposredno v zavihku Naloga. Ko bo osnutek pripravljen za mentorja, zaženi Preveri, shrani V1 in klikni Kopiraj za Word.',
+          ? 'Work chapter by chapter with your AI or directly in Thesis. Before sending to your advisor, click Checks, save V1, and use Copy for Word into your official faculty template.'
+          : 'Delaj poglavje za poglavjem z AI ali neposredno v Nalogi. Pred oddajo mentorju klikni Preveri, shrani V1 in uporabi Kopiraj za Word za uradno predlogo.',
         primaryLabel: isEn ? 'Open Thesis' : 'Odpri Nalogo',
+        primaryIcon: 'arrow' as const,
         primaryAction: props.onGoToChapters,
         secondaryLabel: isEn ? 'Copy "continue" for AI' : 'Kopiraj "nadaljujemo" za AI',
+        secondaryIcon: 'copy' as const,
         secondaryAction: () =>
           copyText(
             'ai',
@@ -219,14 +247,16 @@ export function HomeView(props: HomeViewProps) {
     }
 
     return {
-      kicker: isEn ? 'Next step · Polish & submit' : 'Naslednji korak · Pregled in oddaja',
+      kicker: isEn ? 'Next step · Review & submit' : 'Naslednji korak · Pregled in oddaja',
       title: isEn ? 'Review changes since your last version' : 'Preglej spremembe in posodobi uradni Word',
       desc: isEn
         ? 'Compare your latest draft against saved versions in Revisions, or open Thesis to run a final quality check before submitting.'
         : 'V Popravkih vidiš natančno spremenjene odstavke od zadnje verzije, v Nalogi pa z enim klikom preveriš kratice in AI fraze pred oddajo.',
       primaryLabel: isEn ? 'Open Revisions' : 'Odpri Popravke',
+      primaryIcon: 'arrow' as const,
       primaryAction: props.onGoToRevisions,
       secondaryLabel: isEn ? 'Open Thesis' : 'Odpri Nalogo',
+      secondaryIcon: 'file' as const,
       secondaryAction: props.onGoToChapters,
     };
   })();
@@ -284,7 +314,16 @@ export function HomeView(props: HomeViewProps) {
         {/* ONE SINGLE FOCUS CARD — Zero Overwhelm */}
         <section className="focus-card">
           <div className="focus-card-top">
-            <span className="gps-kicker">{nextFocus.kicker}</span>
+            <div className="phase-trail" aria-label="Progress">
+              {phases.map((label, idx) => (
+                <span key={label} className="phase-trail-item">
+                  {idx > 0 && <span className="phase-sep">·</span>}
+                  <span className={idx === phaseIndex ? 'is-current' : idx < phaseIndex ? 'is-past' : ''}>
+                    {label}
+                  </span>
+                </span>
+              ))}
+            </div>
             {props.chapters.length > 0 && (
               <span className="mono-num panel-muted" style={{ fontSize: 12 }}>
                 {props.chapters.length} {isEn ? 'ch.' : 'pog.'} · {totalWords.toLocaleString()} {s.words} · ~{totalPages} {s.pages}
@@ -297,15 +336,18 @@ export function HomeView(props: HomeViewProps) {
 
           <div className="gps-actions" style={{ marginTop: 8 }}>
             <button className="btn btn-primary" onClick={nextFocus.primaryAction}>
-              {props.chapters.length === 0 && missing.length === 0 && aiConnected ? (
-                <FilePlus size={14} strokeWidth={1.7} />
-              ) : null}
+              {nextFocus.primaryIcon === 'copy' &&
+                (copiedKey === 'ai' ? <Check size={14} strokeWidth={2} /> : <Copy size={14} strokeWidth={1.7} />)}
               <span>{nextFocus.primaryLabel}</span>
-              <ArrowRight size={14} strokeWidth={1.7} />
+              {nextFocus.primaryIcon === 'arrow' && <ArrowRight size={14} strokeWidth={1.7} />}
             </button>
 
             <button className="btn btn-secondary" onClick={nextFocus.secondaryAction}>
-              {copiedKey === 'ai' ? <Check size={14} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.6} />}
+              {nextFocus.secondaryIcon === 'copy' &&
+                (copiedKey === 'ai' ? <Check size={14} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.6} />)}
+              {nextFocus.secondaryIcon === 'upload' && <Upload size={13} strokeWidth={1.6} />}
+              {nextFocus.secondaryIcon === 'fileplus' && <FilePlus size={13} strokeWidth={1.6} />}
+              {nextFocus.secondaryIcon === 'file' && <FileText size={13} strokeWidth={1.6} />}
               <span>{nextFocus.secondaryLabel}</span>
             </button>
           </div>
