@@ -52,7 +52,7 @@ flowchart LR
 ![Start in 5 Minutes — Zero Coding Needed](./assets/quickstart-4-steps.jpg)
 
 ### Path A — Regular Student (Zero Terminal, ~5 Minutes)
-1. Install **one** AI workspace app (see **[SETUP.md](./SETUP.md)** or **[NASTAVITEV.md](./NASTAVITEV.md)** — e.g. Antigravity, Cursor, Claude Desktop Code tab, or Codex).
+1. Install **one** AI workspace app *(no API keys, no terminal, click-by-click beginner walkthrough in **[SETUP.md](./SETUP.md)** or **[NASTAVITEV.md](./NASTAVITEV.md)** — Cursor, Antigravity, Claude Desktop Code tab, or Codex)*.
 2. Click the green **`Code` → `Download ZIP`** button at the top of this page and unzip the folder anywhere on your computer.
 3. Open the unzipped `diploma-os` folder in your AI app.
 4. Type **one word** in the chat:

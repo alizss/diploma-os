@@ -12,7 +12,7 @@ Ta sistem je nastal iz prave izkušnje pisanja in uspešnega zagovora diplomske 
 
 ![Začni v 5 minutah brez programiranja](./assets/quickstart-4-steps.jpg)
 
-1. **Namesti eno AI aplikacijo** (če je še nimaš) → glej preprost 2-minutni vodič v **[NASTAVITEV.md](./NASTAVITEV.md)** *(priporočamo Antigravity, Cursor, Claude Desktop ali Codex — NE navadnega ChatGPT v brskalniku!)*.
+1. **Namesti eno AI aplikacijo** *(brez API ključev, brez terminala, klik za klikom za popolne začetnike)* → glej **[NASTAVITEV.md](./NASTAVITEV.md)** *(Cursor, Antigravity, Claude Desktop ali Codex — NE navadnega ChatGPT v brskalniku!)*.
 2. **Prenesi to mapo:** na vrhu GitHub strani klikni zeleni gumb **`Code` → `Download ZIP`** in razpakiraj mapo kamorkoli (npr. Namizje, iCloud ali OneDrive).
 3. **Odpri mapo `diploma-os`** v svoji AI aplikaciji.
 4. V klepet napiši **samo eno besedo**:

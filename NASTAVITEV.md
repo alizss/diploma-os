@@ -1,72 +1,152 @@
-# 🛠️ Nastavitev (Plug & Play — brez kompliciranja)
+# 🛠️ Nastavitev za popolne začetnike (korak za korakom)
 
 ![Začni v 5 minutah brez programiranja](./assets/quickstart-4-steps.jpg)
 
-Za pisanje naloge z **Diploma OS** potrebuješ samo **3 osnovna orodja** (večino že imaš ali so brezplačna).
+> **Najprej brez panike:**
+> - ❌ **NE** potrebuješ znati programirati.
+> - ❌ **NE** potrebuješ terminala ali ukazne vrstice.
+> - ❌ **NE** potrebuješ nobenih **API ključev** (API keys) — uporabiš čisto navadno prijavo (kot pri Netflixu ali Spotifyju).
+> - ✅ Vse skupaj traja **5–10 minut**, samo slediš klikom spodaj.
 
 ---
 
-## 1. AI delovno okolje (izberi SAMO ENO)
+## Korak 1: Prenesi in razpakiraj mapo `diploma-os`
+
+1. Na vrhu te GitHub strani klikni zeleni gumb **`<> Code`** → nato klikni **`Download ZIP`**.
+2. Prenesla se bo datoteka `diploma-os-main.zip` (običajno v mapo *Prenosi / Downloads*).
+3. **ZELO POMEMBNO — razpakiraj jo:**
+   - **Windows:** klikni z desnim gumbom na `diploma-os-main.zip` → **`Extract All...` (Izvleci vse...)** → izberi kam (npr. Namizje ali OneDrive) → klikni **Extract**. *(Ne odpiraj datotek direktno znotraj `.zip` mape!)*
+   - **Mac:** dvoklikni na `diploma-os-main.zip` → samo se ustvari navadna modra mapa `diploma-os-main`. Premakni jo na Namizje ali v iCloud Drive.
+4. *(Opcijsko)* Preimenuj mapo v `moja-diplomska`.
+
+---
+
+## Korak 2: Namesti ENO AI aplikacijo (izberi samo eno!)
 
 > **Zakaj NE navadnega ChatGPT / Claude v spletnem brskalniku?**
-> Spletni klepet ne vidi tvojih map, ne zna sam brati tvojih PDF-jev iz `03_Literatura/` in ne zna samodejno posodabljati spomina (`_sistem/`). Po 10 straneh pozabi, kaj si napisal/a na začetku.
+> Spletni brskalnik **ne vidi tvojih map na računalniku**, ne zna prebrati PDF-jev iz `03_Literatura/` in ne zna sam shranjevati spomina v `_sistem/`. Po 10 straneh pozabi, kaj sta napisala na začetku.
+>
+> Aplikacije spodaj so **čisto navadni programi za računalnik** (kot Word), le da imajo na desni AI klepet, ki vidi tvojo mapo in dela namesto tebe.
 
-Izberi **eno** aplikacijo, ki zna odpreti mapo na tvojem računalniku — **Diploma OS deluje v vseh brez dodatnih nastavitev**:
+### Katero izbrati? (Izberi SAMO ENO in klikni puščico za točna navodila!)
 
-| Aplikacija | Za koga je najboljša | Kako začneš | Priporočen paket |
-|------------|----------------------|-------------|------------------|
-| **Antigravity** | Popolni začetniki & napredni (pregleden vmesnik, vgrajen splet) | Odpri mapo `diploma-os` → napiši `začni` | Brezplačno za preizkus / Pro (~20 €/mesec) |
-| **Cursor** | Popolni začetniki (urejevalnik + klepet na desni, izbiraš Claude/Gemini/GPT) | *File → Open Folder* (`diploma-os`) → napiši `začni` | Free trial / Pro (~20 $/mesec) |
-| **Claude Desktop (zavihek Code)** ali **Claude Code** | Najlepša akademska slovenščina & dolga besedila | Odpri mapo `diploma-os` → napiši `začni` | Claude Pro (~20 $/mesec) |
-| **Codex App / CLI** | Če že plačuješ ChatGPT Plus | Odpri mapo `diploma-os` → napiši `začni` | ChatGPT Plus (~20 $/mesec) |
+| Aplikacija | Najboljša izbira, če ... | Cena / paket |
+|------------|--------------------------|--------------|
+| **Cursor** *(najlažja za začetnike)* | Še nikoli nisi uporabljal/a takih orodij (deluje na Mac in Windows, izbiraš Claude / Gemini / GPT) | Brezplačni preizkus / Pro (~20 $/mesec) |
+| **Antigravity** | Želiš pregleden vmesnik, brezplačen začetek z Google računom in vgrajeno spletno iskanje | Brezplačno za začetek / Pro (~20 €/mesec) |
+| **Claude Desktop (zavihek Code)** | Že imaš **Claude Pro** in želiš vrhunsko akademsko slovenščino | Claude Pro (~20 €/mesec) |
+| **Codex App** | Že plačuješ **ChatGPT Plus** in nočeš nove naročnine | ChatGPT Plus (~20 $/mesec) |
 
-*(Deluje tudi v Windsurf, OpenCode in VS Code + Copilot. Za razvijalce je na voljo tudi namestitev kot Skill: `npx skills add alizss/diploma-os`.)*
+<details open>
+<summary><b>🟢 Možnost A: Cursor — klik za klikom (priporočeno za popolne začetnike)</b></summary>
 
-> **Iskren nasvet glede stroška:** 1–2 meseca plačljivega Pro paketa (~20 €/mesec) med pisanjem diplomske je najboljša investicija — prihrani desetine ur, omogoči vrhunske modele in prepreči stalno čakanje na limite brezplačnih računov.
+1. Pojdi na **[cursor.com](https://www.cursor.com/)** in klikni **Download** (sam zazna Windows ali Mac).
+2. Namesti program tako kot vsak drug program in ga odpri.
+3. Prijavi se z **Google računom ali e-pošto** *(ne vpisuj nobenih API ključev — če te kaj vpraša za nastavitve, samo klikni Continue / Skip)*.
+4. Klikni **`Open Project`** *(ali v meniju zgoraj: `File` → `Open Folder...`)* in izberi svojo razpakirano mapo **`diploma-os-main`**.
+5. Na desni strani boš videl/a **okno za klepet (Agent / Chat)** — če ga ni, pritisni `Ctrl + L` (Windows) ali `Cmd + L` (Mac).
+6. Na dnu klepeta izberi dober model: **`Claude Sonnet`**, **`Claude Opus`** ali **`Gemini Pro`** *(ne izbiraj "mini" ali "fast")*.
+7. V klepet napiši samo **`začni`** in pritisni Enter!
+
+</details>
+
+<details>
+<summary><b>🔵 Možnost B: Antigravity — klik za klikom</b></summary>
+
+1. Namesti aplikacijo **Antigravity** (Windows ali Mac) in jo odpri.
+2. Prijavi se s svojim **Google računom** *(nobenih API ključev!)*.
+3. Odpri svojo razpakirano mapo **`diploma-os-main`** (*Open Folder / Open Workspace*).
+4. V klepetu izberi vrhunski model (**Gemini Pro** ali **Claude Sonnet/Opus**).
+5. Napiši samo **`začni`** in pritisni Enter!
+
+</details>
+
+<details>
+<summary><b>🟠 Možnost C: Claude Desktop (zavihek Code) — klik za klikom</b></summary>
+
+1. Pojdi na **[claude.ai/download](https://claude.ai/download)** in namesti **Claude** za Windows ali Mac.
+2. Prijavi se s svojim navadnim **Claude Pro** računom *(NE rabiš API računa!)*.
+3. Na vrhu aplikacije klikni zavihek **`Code`** (poleg *Chat*).
+4. Izberi svojo razpakirano mapo **`diploma-os-main`**.
+5. Izberi model **Claude Sonnet** ali **Claude Opus**, napiši **`začni`** in pritisni Enter!
+
+</details>
+
+<details>
+<summary><b>⚫ Možnost D: Codex App (če že imaš ChatGPT Plus) — klik za klikom</b></summary>
+
+1. Namesti **Codex** aplikacijo (OpenAI) za svoj računalnik.
+2. Prijavi se s svojim navadnim **ChatGPT Plus** računom *(NE rabiš API ključa!)*.
+3. Izberi svojo razpakirano mapo **`diploma-os-main`**.
+4. Napiši **`začni`** in pritisni Enter!
+
+</details>
+
+<details>
+<summary><b>💻 Samo za programerje / napredne (CLI + 1 ukaz)</b></summary>
+
+Deluje direktno v **Claude Code CLI**, **Codex CLI**, **OpenCode** in **Windsurf**, ali pa namestiš kot Agent Skill v katerokoli prazno mapo:
+```bash
+npx skills add alizss/diploma-os
+```
+Nato odpri prazno mapo in napiši: *"use diploma-os to start my thesis"* (ali *"uporabi diploma-os in začni mojo diplomsko"*).
+
+</details>
 
 ---
 
-## 2. Kateri AI model izbrati?
+## Korak 3: "Kaj je razlika med naročnino in API ključem?" (10-sekundna razlaga)
 
-Kratek povzetek (podrobnosti so vedno v **[MODELS.md](./MODELS.md)**):
+- **Navadna naročnina (~20 €/mesec — PRIPOROČAMO):** plačaš 1–2 meseca Pro/Plus paketa, prijaviš se z e-pošto in to je to. Brez presenečenj na računu, brez tehničnih nastavitev.
+- **API ključ (NE RABIŠ):** to je za programerje, kjer se plačuje vsak stavek posebej. Za pisanje diplomske ga **sploh ne potrebuješ** — povsod klikni normalno prijavo (*Sign in with Google / Email*).
 
-- 🟢 **ZA PISANJE, KRITIKO IN POPRAVKE MENTORJA:** vedno izberi **vrhunski model** — npr. **Claude Opus / Sonnet**, **Gemini Pro** ali **GPT-5 razred** *(odlična slovenščina, globoko razmišljanje, spoštuje pravila)*.
-- 🔴 **IZOGIBAJ SE:** šibkim/brezplačnim "mini" ali "fast" modelom za pisanje poglavij in preverjanje virov — pogosto si izmišljajo vire in pišejo robotsko besedilo, ki ga mentor takoj zavrne.
-- 🌐 **Spletno iskanje (Web Search):** če ima tvoja aplikacija možnost spletnega iskanja, jo pusti vklopljeno — AI bo tako sam iskal sveža pravila fakultete, naloge na DKUM in resnične znanstvene članke. Če splet ni vklopljen, ni problema: AI ti bo dal točen iskalni niz za 1 klik.
+**Kateri model izbrati v klepetu?** (Podrobnosti so v **[MODELS.md](./MODELS.md)**)
+- 🟢 **DA:** **Claude Opus / Sonnet**, **Gemini Pro**, **GPT-5 razred** *(odlična slovenščina, sledi pravilom, ne izmišlja si virov)*.
+- 🔴 **NE:** brezplačni ali "mini / lite / fast" modeli za pisanje poglavij in preverjanje virov.
+- 🌐 **Spletno iskanje (Web Search):** če ima aplikacija stikalo za spletno iskanje, ga pusti **vklopljenega** — AI bo sam iskal sveža pravila fakultete, naloge na DKUM in znanstvene članke.
 
 ---
 
-## 3. Druga orodja (minimalni komplet)
+## Korak 4: Še 2 orodji, ki jih potrebuješ za diplomo (obe brezplačni)
 
 1. **Microsoft Word**
-   - Kot študent slovenske univerze (UM, UL, UP ...) imaš Microsoft 365 **brezplačno** s študentskim računom.
-   - Zakaj: fakultete zahtevajo oddajo v njihovi uradni `.docx` predlogi. Z AI pišeš čisto v mapi `04_Poglavja/`, nato pa enostavno zložiš v Word in sinhroniziraš spremembe s `Ctrl+F`.
+   - Kot študent slovenske univerze (UM, UL, UP ...) imaš Microsoft 365 **brezplačno** s študentsko e-pošto.
+   - Zakaj: fakultete zahtevajo oddajo v njihovi uradni `.docx` predlogi. Z AI pišeš čisto v mapi `04_Poglavja/`, nato pa zložiš v Word in sinhroniziraš popravke s `Ctrl+F`.
 2. **Zotero** *(brezplačno — [zotero.org](https://www.zotero.org/))*
-   - Namesti Zotero + Word dodatek (*Word plugin*) pred pisanjem.
-   - Zakaj: samodejno oblikuje citate in seznam literature po APA 6 / APA 7 in poskrbi, da noben vir ne manjka.
-3. *(Opcijsko)* **Python 3**
-   - Potrebuješ samo, če imaš podatke/grafe ali želiš poganjati vgrajene samodejne preverjevalnike (kratice, konsistentnost, `.docx` pregled). Na macOS je večinoma že prisoten, AI pa ti pove, ali ga sploh rabiš.
+   - Namesti Zotero + Word dodatek (*Word plugin*) pred pisanjem — z 1 klikom oblikuje APA 6 / APA 7 citate in seznam literature.
+3. *(Opcijsko — samo če imaš podatke/grafe)* **Python 3** — AI ti sam pove, ali ga sploh rabiš.
 
 ---
 
-## 4. Kje slovenski študenti najdejo ključne datoteke?
+## Korak 5: Kje slovenski študenti najdejo ključne datoteke?
 
 *(AI ti jih bo najprej poskusil poiskati sam — spodaj so bližnjice, če so za prijavo v e-študij / Moodle)*
 
-- **Pravila fakultete + uradna Word predloga:** spletna stran tvoje fakultete → zavihek *Študij / Zaključna dela* ali tvoj *e-študij / Moodle*.
+- **Pravila fakultete + uradna Word predloga:** spletna stran tvoje fakultete → *Študij / Zaključna dela* ali tvoj **e-študij / Moodle**.
 - **2–3 nedavne naloge tvojega mentorja:**
-  - Univerza v Mariboru: **[dk.um.si](https://dk.um.si/)** (išči po priimku mentorja, razvrsti od najnovejših)
+  - Univerza v Mariboru: **[dk.um.si](https://dk.um.si/)** (vpiši priimek mentorja, razvrsti od najnovejših)
   - Univerza v Ljubljani: **[repozitorij.uni-lj.si](https://repozitorij.uni-lj.si/)**
   - Univerza na Primorskem: **[repozitorij.upr.si](https://repozitorij.upr.si/)**
   - Vse slovenske univerze skupaj: **[openscience.si](https://openscience.si/)**
-- **Preverjeni akademski viri (brezplačni PDF-ji):**
-  - **[scholar.google.com](https://scholar.google.com/)** (filtriraj od 2018/2020 naprej, išči recenzirane članke)
-  - **[mdpi.com](https://www.mdpi.com/)** (brezplačni polni teksti, recenzirani, jasni DOI)
-  - **[openbookpublishers.com](https://www.openbookpublishers.com/)** (brezplačni akademski učbeniki)
-  - Univerzitetni oddaljeni dostop (UM / UL / UP knjižnica) za ScienceDirect, Springer, Taylor & Francis.
+- **Preverjeni znanstveni viri (brezplačni PDF-ji):**
+  - **[scholar.google.com](https://scholar.google.com/)**, **[mdpi.com](https://www.mdpi.com/)**, **[openbookpublishers.com](https://www.openbookpublishers.com/)** + oddaljeni dostop univerzitetne knjižnice (ScienceDirect, Springer, Taylor & Francis).
+
+---
+
+## 🆘 Kaj če se kaj zatakne? (Najpogostejša vprašanja začetnikov)
+
+- **AI me vpraša za dovoljenje (*Allow / Approve / Accept*), da ustvari datoteko ali prebere mapo — ali naj dovolim?**
+  - **Da!** To je normalno varnostno vprašanje aplikacije. Samo klikni **Allow / Accept**, da lahko AI shrani tvoj napredek v `_sistem/` in piše poglavja v `04_Poglavja/`.
+- **Napisal/a sem `začni`, pa AI ne ve, o čem govorim:**
+  - Preveri, da si v aplikaciji res odprl/a mapo **`diploma-os-main`** (ne celega Namizja in ne `.zip` datoteke). Če še vedno ne zazna, prilepi v klepet tole:
+    > `Preberi datoteko CLAUDE.md in AGENTS.md v tej mapi ter začniva fazo 1.`
+- **Zmanjkalo mi je limita / pojavila se je napaka *Rate limit / Quota*:**
+  - Brez skrbi — nič nisi izgubil/a! Vse je shranjeno v mapi `_sistem/`. Ko se limit ponastavi (ali preklopiš model), samo odpri nov klepet in napiši **`nadaljujemo`**.
+- **Klepet postaja počasen ali zelo dolg:**
+  - Odpri **nov klepet** (`+ New Chat`) in napiši samo **`nadaljujemo`** — AI v 3 sekundah prebere `_sistem/` in nadaljuje točno tam, kjer sta ostala.
 
 ---
 
 ## Pripravljen/a?
 
-Odpri mapo `diploma-os` v svoji AI aplikaciji in napiši samo: **`začni`** 🚀
+Odpri razpakirano mapo **`diploma-os-main`** v svoji AI aplikaciji in napiši samo: **`začni`** 🚀
