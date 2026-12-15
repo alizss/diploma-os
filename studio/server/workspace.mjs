@@ -387,30 +387,22 @@ export function buildAssetReadiness(meta, folders, chapters, sources) {
 
   const missingSl = [];
   const missingEn = [];
-  if (!meta.university || !meta.advisor || !(meta.titleLocal || meta.titleEn)) {
-    missingSl.push('Osnovni podatki naloge (fakulteta, smer, naslov, mentor)');
-    missingEn.push('Basic thesis details (university, program, title, advisor)');
-  }
   for (const item of items) {
     if (item.required && item.status !== 'have') {
       missingSl.push(`${item.labelSl} (${item.hintSl})`);
       missingEn.push(`${item.labelEn} (${item.hintEn})`);
     }
   }
-  if (chapters.length === 0) {
-    missingSl.push('Struktura poglavij v 04_Poglavja/');
-    missingEn.push('Chapter files in 04_Poglavja/');
-  }
 
   const requiredItems = items.filter((i) => i.required);
-  const doneRequired = requiredItems.filter((i) => i.status === 'have').length + (meta.university && meta.advisor ? 1 : 0);
-  const totalRequired = requiredItems.length + 1;
+  const doneRequired = requiredItems.filter((i) => i.status === 'have').length;
+  const totalRequired = requiredItems.length;
 
   return {
     items,
     doneRequired,
     totalRequired,
-    pct: Math.round((doneRequired / totalRequired) * 100),
+    pct: totalRequired ? Math.round((doneRequired / totalRequired) * 100) : 100,
     missingSl,
     missingEn,
   };
