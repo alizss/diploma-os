@@ -181,8 +181,25 @@ export function RevisionsView(props: RevisionsViewProps) {
   const [selectedSnapshot, setSelectedSnapshot] = useState<string>(props.snapshots[0]?.id || '');
   const [groups, setGroups] = useState<ChapterDiffGroup[]>([]);
   const [loading, setLoading] = useState(false);
+
+  const roundNames = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of props.mentorRounds) set.add(r.round);
+    for (const tk of props.tickets) if (tk.round) set.add(tk.round);
+    return [...set];
+  }, [props.mentorRounds, props.tickets]);
+
+  const [selectedRound, setSelectedRound] = useState<string>(() =>
+    roundNames.length > 0 ? roundNames[roundNames.length - 1] : ''
+  );
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null);
   const [showRawMentor, setShowRawMentor] = useState(false);
+
+  useEffect(() => {
+    if (roundNames.length > 0 && (!selectedRound || !roundNames.includes(selectedRound))) {
+      setSelectedRound(roundNames[roundNames.length - 1]);
+    }
+  }, [roundNames, selectedRound]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [pastedMap, setPastedMap] = useState<Record<string, boolean>>(() => {
     try {
@@ -226,22 +243,42 @@ export function RevisionsView(props: RevisionsViewProps) {
     };
   }, [selectedSnapshot, props.chapters]);
 
+  const roundTickets = useMemo(() => {
+    if (!selectedRound || roundNames.length <= 1) return props.tickets;
+    return props.tickets.filter((tk) => tk.round === selectedRound);
+  }, [props.tickets, selectedRound, roundNames.length]);
+
+  const activeRoundObj = useMemo(() => {
+    if (!selectedRound) return props.mentorRounds[props.mentorRounds.length - 1] || null;
+    return props.mentorRounds.find((r) => r.round === selectedRound) || null;
+  }, [props.mentorRounds, selectedRound]);
+
+  const handleSelectRound = (roundName: string) => {
+    setSelectedRound(roundName);
+    setActiveTicketId(null);
+    // Auto-pair round #1 -> v1, round #2 -> v2, etc. when matching snapshot exists
+    const roundIdx = roundNames.indexOf(roundName);
+    if (roundIdx >= 0 && props.snapshots.length > 0) {
+      const targetLabel = `v${roundIdx + 1}`;
+      const matched = props.snapshots.find((sn) => sn.label.toLowerCase() === targetLabel);
+      if (matched) setSelectedSnapshot(matched.id);
+    }
+  };
+
   const activeTicketIndex = activeTicketId
-    ? props.tickets.findIndex((tk) => tk.id === activeTicketId)
+    ? roundTickets.findIndex((tk) => tk.id === activeTicketId)
     : -1;
-  const activeTicket = activeTicketIndex >= 0 ? props.tickets[activeTicketIndex] : null;
-  const prevTicket = activeTicketIndex > 0 ? props.tickets[activeTicketIndex - 1] : null;
+  const activeTicket = activeTicketIndex >= 0 ? roundTickets[activeTicketIndex] : null;
+  const prevTicket = activeTicketIndex > 0 ? roundTickets[activeTicketIndex - 1] : null;
   const nextTicket =
-    activeTicketIndex >= 0 && activeTicketIndex < props.tickets.length - 1
-      ? props.tickets[activeTicketIndex + 1]
+    activeTicketIndex >= 0 && activeTicketIndex < roundTickets.length - 1
+      ? roundTickets[activeTicketIndex + 1]
       : null;
 
   const visibleGroups = useMemo(() => {
     if (!activeTicket) return groups;
     return groups.filter((g) => chapterMatchesTicket(g, activeTicket));
   }, [groups, activeTicket]);
-
-  const latestRound = props.mentorRounds[props.mentorRounds.length - 1] || null;
 
   const togglePasted = (file: string, blockKey: string) => {
     const fullKey = `${selectedSnapshot}:${file}:${blockKey}`;
@@ -311,8 +348,38 @@ export function RevisionsView(props: RevisionsViewProps) {
           )}
         </header>
 
+        {/* Multiple Review Rounds Switcher (shown cleanly when 2+ advisor rounds exist) */}
+        {roundNames.length > 1 && (
+          <div className="round-switcher-row">
+            <div className="segmented" role="tablist">
+              {[...roundNames].reverse().map((rName) => {
+                const rTks = props.tickets.filter((tk) => tk.round === rName);
+                const rDone = rTks.filter((tk) => tk.done).length;
+                const allDone = rTks.length > 0 && rDone === rTks.length;
+                return (
+                  <button
+                    key={rName}
+                    className={`segmented-btn ${selectedRound === rName ? 'is-active' : ''}`}
+                    style={{ padding: '0 12px', gap: 6 }}
+                    onClick={() => handleSelectRound(rName)}
+                    role="tab"
+                    aria-selected={selectedRound === rName}
+                  >
+                    <span>{rName}</span>
+                    {rTks.length > 0 && (
+                      <span className={`round-pill-count mono-num ${allDone ? 'is-done' : ''}`}>
+                        {allDone ? '✓' : `${rDone}/${rTks.length}`}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Collapsible Raw Verbatim Mentor Email */}
-        {latestRound && (
+        {activeRoundObj && (
           <section className="raw-mentor-box">
             <button
               className="raw-mentor-toggle"
@@ -325,20 +392,20 @@ export function RevisionsView(props: RevisionsViewProps) {
                 {isEn ? 'Original advisor message' : 'Originalno sporočilo mentorja'}
               </span>
               <span className="panel-muted" style={{ fontSize: 12 }}>
-                {latestRound.round}
+                {activeRoundObj.round}
               </span>
             </button>
 
             {showRawMentor && (
               <div className="raw-mentor-body">
-                {latestRound.verbatim}
+                {activeRoundObj.verbatim}
               </div>
             )}
           </section>
         )}
 
         {/* Clickable Mentor Points (M1, M2, ...) — Click Row to Focus Its Changes */}
-        {props.tickets.length > 0 && (
+        {roundTickets.length > 0 && (
           <section className="mentor-log-section">
             <div className="mentor-log-header">
               <span>
@@ -357,13 +424,13 @@ export function RevisionsView(props: RevisionsViewProps) {
                   </button>
                 )}
                 <span className="mono-num">
-                  {props.tickets.filter((tk) => tk.done).length}/{props.tickets.length}
+                  {roundTickets.filter((tk) => tk.done).length}/{roundTickets.length}
                 </span>
               </div>
             </div>
 
             <div className="mentor-log-list">
-              {props.tickets.map((tk) => {
+              {roundTickets.map((tk) => {
                 const isSelected = activeTicketId === tk.id;
                 const matchCount = groups
                   .filter((g) => chapterMatchesTicket(g, tk))
