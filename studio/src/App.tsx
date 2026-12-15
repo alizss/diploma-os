@@ -446,19 +446,6 @@ export function App() {
             chapters={workspace.chapters}
             snapshots={workspace.snapshots}
             tickets={workspace.tickets}
-            onAddMentorFeedback={async (text) => {
-              // Silently save a snapshot right before mentor edits start so diffs work automatically
-              if (workspace.chapters.length > 0) {
-                await flushPendingSave();
-                await api.createSnapshot(
-                  undefined,
-                  lang === 'en' ? 'Before advisor revisions' : 'Pred popravki mentorja'
-                );
-              }
-              const res = await api.addMentorFeedback(text);
-              await refreshWorkspace(false);
-              setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
-            }}
             onToggleTicket={async (id) => {
               const res = await api.toggleMentorTicket(id);
               setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
