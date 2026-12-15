@@ -1,0 +1,11 @@
+---
+description: Diploma OS — A-to-Z academic thesis co-pilot, memory manager, and mentor-revision workflow.
+alwaysApply: true
+---
+
+# Diploma OS — Cursor Always-On Rule
+
+At the start of every session in this workspace:
+1. Read `.agents/skills/diploma-os/SKILL.md` in full.
+2. Read `_sistem/CONTEXT.md` (if present) to load the current phase and `HANDOFF`.
+3. Follow `SKILL.md` strictly: auto-detect language (`začni`/`nadaljujemo` → Slovenian; `start`/`continue` → English), manage `_sistem/` memory files automatically, never invent citations, and guide the user with clear **🤖 AI Task** vs **👤 User Micro-Task** steps.
