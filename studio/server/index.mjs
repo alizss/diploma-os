@@ -158,6 +158,7 @@ async function buildWorkspacePayload() {
     readiness,
     snapshots,
     tickets: mentor.tickets,
+    mentorRounds: mentor.rounds || [],
     sources: sources.sources,
     settings: publicSettings,
     initialChapter,

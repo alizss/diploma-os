@@ -446,6 +446,7 @@ export function App() {
             chapters={workspace.chapters}
             snapshots={workspace.snapshots}
             tickets={workspace.tickets}
+            mentorRounds={workspace.mentorRounds || []}
             onToggleTicket={async (id) => {
               const res = await api.toggleMentorTicket(id);
               setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));

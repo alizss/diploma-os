@@ -1,7 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { diffArrays, diffWords } from 'diff';
-import { Check, CheckCircle2, ChevronDown, Copy, RotateCcw, Search } from 'lucide-react';
-import type { ChapterSummary, Lang, MentorTicket, SnapshotRecord } from '../types';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Mail,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
+import type { ChapterSummary, Lang, MentorRound, MentorTicket, SnapshotRecord } from '../types';
 import { t } from '../lib/i18n';
 import { api } from '../lib/api';
 import { copyMarkdownForWord } from '../lib/markdown';
@@ -11,6 +22,7 @@ interface RevisionsViewProps {
   chapters: ChapterSummary[];
   snapshots: SnapshotRecord[];
   tickets: MentorTicket[];
+  mentorRounds: MentorRound[];
   onToggleTicket: (id: string) => Promise<void>;
   onRestoreChapter: (snapshotId: string, file: string) => Promise<void>;
   onToast: (msg: string) => void;
@@ -52,11 +64,39 @@ function tailSearchPhrase(md: string): string {
   return words.slice(-7).join(' ');
 }
 
-/**
- * Real LCS paragraph diff (diffArrays) so inserting a paragraph in the middle
- * never shifts subsequent paragraphs — and automatically provides the exact
- * preceding anchor sentence for Cmd+F in Word!
- */
+/** Match a mentor ticket's chapter refs (e.g. "Povzetek, 2.4, 6.3" or "3.2, 3.3") to a chapter file/title */
+function chapterMatchesTicket(group: ChapterDiffGroup, ticket: MentorTicket): boolean {
+  const raw = (ticket.chapters || '').toLowerCase().trim();
+  if (!raw || raw === 'all' || raw.includes('vsa') || raw.includes('vse')) return true;
+
+  const tokens = raw
+    .split(/[,;/]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const titleLower = group.title.toLowerCase();
+  const fileLower = group.file.toLowerCase();
+  const fileNumMatch = fileLower.match(/^0*(\d+)_/);
+  const titleNumMatch = titleLower.match(/^(\d+)\./);
+  const chapterNum = titleNumMatch?.[1] || fileNumMatch?.[1] || null;
+
+  for (const tok of tokens) {
+    if (tok.includes('povzetek') || tok.includes('abstract')) {
+      if (fileLower.includes('povzetek') || titleLower.includes('povzetek') || titleLower.includes('abstract')) {
+        return true;
+      }
+    }
+    const numMatch = tok.match(/\b(\d+)(?:\.\d+)?/);
+    if (numMatch && chapterNum && numMatch[1] === chapterNum) {
+      return true;
+    }
+    if (tok.length >= 3 && (titleLower.includes(tok) || fileLower.includes(tok))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function computeChangedBlocks(oldMd: string, newMd: string): ChangedBlock[] {
   const oldParas = splitParagraphs(oldMd);
   const newParas = splitParagraphs(newMd);
@@ -103,7 +143,7 @@ function computeChangedBlocks(oldMd: string, newMd: string): ChangedBlock[] {
           anchorBefore: added[pairCount - 1] || lastUnchanged,
         });
       }
-      i++; // consumed paired added block
+      i++;
       continue;
     }
 
@@ -141,6 +181,8 @@ export function RevisionsView(props: RevisionsViewProps) {
   const [selectedSnapshot, setSelectedSnapshot] = useState<string>(props.snapshots[0]?.id || '');
   const [groups, setGroups] = useState<ChapterDiffGroup[]>([]);
   const [loading, setLoading] = useState(false);
+  const [activeTicketId, setActiveTicketId] = useState<string | null>(null);
+  const [showRawMentor, setShowRawMentor] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [pastedMap, setPastedMap] = useState<Record<string, boolean>>(() => {
     try {
@@ -183,6 +225,23 @@ export function RevisionsView(props: RevisionsViewProps) {
       active = false;
     };
   }, [selectedSnapshot, props.chapters]);
+
+  const activeTicketIndex = activeTicketId
+    ? props.tickets.findIndex((tk) => tk.id === activeTicketId)
+    : -1;
+  const activeTicket = activeTicketIndex >= 0 ? props.tickets[activeTicketIndex] : null;
+  const prevTicket = activeTicketIndex > 0 ? props.tickets[activeTicketIndex - 1] : null;
+  const nextTicket =
+    activeTicketIndex >= 0 && activeTicketIndex < props.tickets.length - 1
+      ? props.tickets[activeTicketIndex + 1]
+      : null;
+
+  const visibleGroups = useMemo(() => {
+    if (!activeTicket) return groups;
+    return groups.filter((g) => chapterMatchesTicket(g, activeTicket));
+  }, [groups, activeTicket]);
+
+  const latestRound = props.mentorRounds[props.mentorRounds.length - 1] || null;
 
   const togglePasted = (file: string, blockKey: string) => {
     const fullKey = `${selectedSnapshot}:${file}:${blockKey}`;
@@ -228,8 +287,8 @@ export function RevisionsView(props: RevisionsViewProps) {
             </h1>
             <p className="diff-page-sub">
               {isEn
-                ? 'Red (−) find in Word with Cmd+F · Green (+) paste to replace.'
-                : 'Rdeče (−) poišči v Wordu (Cmd+F) · Zeleno (+) prilepi namesto tega.'}
+                ? 'Click a mentor point (M1, M2…) to see its exact red (−) / green (+) changes.'
+                : 'Klikni točko mentorja (M1, M2 …), da vidiš točne rdeče (−) / zelene (+) spremembe.'}
             </p>
           </div>
 
@@ -252,37 +311,140 @@ export function RevisionsView(props: RevisionsViewProps) {
           )}
         </header>
 
-        {/* Read-only Mentor Log Strip (only shown when AI logged comments in _sistem/MENTOR_FEEDBACK_LOG.md) */}
+        {/* Collapsible Raw Verbatim Mentor Email */}
+        {latestRound && (
+          <section className="raw-mentor-box">
+            <button
+              className="raw-mentor-toggle"
+              onClick={() => setShowRawMentor((v) => !v)}
+              aria-expanded={showRawMentor}
+            >
+              {showRawMentor ? <ChevronDown size={14} strokeWidth={1.8} /> : <ChevronRight size={14} strokeWidth={1.8} />}
+              <Mail size={14} strokeWidth={1.6} style={{ color: 'var(--ink-muted)' }} />
+              <span className="raw-mentor-label">
+                {isEn ? 'Original advisor message' : 'Originalno sporočilo mentorja'}
+              </span>
+              <span className="panel-muted" style={{ fontSize: 12 }}>
+                {latestRound.round}
+              </span>
+            </button>
+
+            {showRawMentor && (
+              <div className="raw-mentor-body">
+                {latestRound.verbatim}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Clickable Mentor Points (M1, M2, ...) — Click Row to Focus Its Changes */}
         {props.tickets.length > 0 && (
           <section className="mentor-log-section">
             <div className="mentor-log-header">
-              <span>{isEn ? 'Advisor comments (from AI)' : 'Pripombe mentorja (iz AI)'}</span>
-              <span className="mono-num">
-                {props.tickets.filter((tk) => tk.done).length}/{props.tickets.length}
+              <span>
+                {isEn
+                  ? 'Advisor points (click to focus changes)'
+                  : 'Točke mentorja (klikni za ogled sprememb)'}
               </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                {activeTicket && (
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    style={{ height: 22, padding: '0 6px', fontSize: 11.5 }}
+                    onClick={() => setActiveTicketId(null)}
+                  >
+                    {isEn ? 'Show all' : 'Pokaži vse'}
+                  </button>
+                )}
+                <span className="mono-num">
+                  {props.tickets.filter((tk) => tk.done).length}/{props.tickets.length}
+                </span>
+              </div>
             </div>
+
             <div className="mentor-log-list">
-              {props.tickets.map((tk) => (
-                <button
-                  key={tk.id}
-                  className={`ticket-row ${tk.done ? 'is-done' : ''}`}
-                  onClick={() => props.onToggleTicket(tk.id)}
-                >
-                  <span className="ticket-check">
-                    {tk.done && <Check size={11} strokeWidth={2.5} />}
-                  </span>
-                  <span className="ticket-id">{tk.id}</span>
-                  <span className="mentor-log-text" style={{ textDecoration: tk.done ? 'line-through' : 'none' }}>
-                    {tk.summary}
-                  </span>
-                  {tk.chapters && <span className="panel-muted" style={{ fontSize: 11.5, flex: 'none' }}>{tk.chapters}</span>}
-                </button>
-              ))}
+              {props.tickets.map((tk) => {
+                const isSelected = activeTicketId === tk.id;
+                const matchCount = groups
+                  .filter((g) => chapterMatchesTicket(g, tk))
+                  .reduce((sum, g) => sum + g.blocks.length, 0);
+
+                return (
+                  <div
+                    key={tk.id}
+                    className={`ticket-row ticket-row-interactive ${tk.done ? 'is-done' : ''} ${isSelected ? 'is-selected' : ''}`}
+                    onClick={() => setActiveTicketId((cur) => (cur === tk.id ? null : tk.id))}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveTicketId((cur) => (cur === tk.id ? null : tk.id));
+                      }
+                    }}
+                  >
+                    <button
+                      className="ticket-check"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        props.onToggleTicket(tk.id);
+                      }}
+                      aria-label={`Toggle ${tk.id}`}
+                    >
+                      {tk.done && <Check size={11} strokeWidth={2.5} />}
+                    </button>
+                    <span className="ticket-id">{tk.id}</span>
+                    <span className="mentor-log-text" style={{ textDecoration: tk.done ? 'line-through' : 'none' }}>
+                      {tk.summary}
+                    </span>
+                    {tk.chapters && (
+                      <span className="panel-muted" style={{ fontSize: 11.5, flex: 'none' }}>
+                        {tk.chapters}
+                      </span>
+                    )}
+                    {matchCount > 0 && (
+                      <span className="diff-ch-badge mono-num">{matchCount}</span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}
 
-        {/* Unified PR-Style Diff Feed (Zero pill soup, zero nested box-in-box) */}
+        {/* Active Ticket Stepper Bar (M1 → M2 → M3 → M4) */}
+        {activeTicket && (
+          <div className="ticket-focus-bar">
+            <div className="ticket-focus-info">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className="ticket-id">{activeTicket.id}</span>
+                <span className="ticket-focus-chapters">{activeTicket.chapters}</span>
+              </div>
+              <div className="ticket-focus-summary">{activeTicket.summary}</div>
+            </div>
+
+            <div className="ticket-focus-nav">
+              <button
+                className="btn btn-secondary btn-sm"
+                disabled={!prevTicket}
+                onClick={() => prevTicket && setActiveTicketId(prevTicket.id)}
+              >
+                <ArrowLeft size={13} strokeWidth={1.7} />
+                <span>{prevTicket ? prevTicket.id : isEn ? 'Prev' : 'Nazaj'}</span>
+              </button>
+              <button
+                className="btn btn-primary btn-sm"
+                disabled={!nextTicket}
+                onClick={() => nextTicket && setActiveTicketId(nextTicket.id)}
+              >
+                <span>{nextTicket ? `${isEn ? 'Next' : 'Naprej'} (${nextTicket.id})` : isEn ? 'Last point' : 'Zadnja točka'}</span>
+                <ArrowRight size={13} strokeWidth={1.7} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Unified PR-Style Diff Feed */}
         {props.snapshots.length === 0 ? (
           <div className="diff-empty-state">
             <CheckCircle2 size={22} strokeWidth={1.5} className="diff-empty-icon" />
@@ -295,21 +457,31 @@ export function RevisionsView(props: RevisionsViewProps) {
                 : 'Ko v Nalogi klikneš »Kopiraj za Word«, se stanje samodejno shrani. Vse poznejše spremembe AI se bodo tukaj samodejno pokazale v rdeče (−) / zeleno (+).'}
             </p>
           </div>
-        ) : !loading && groups.length === 0 ? (
+        ) : !loading && visibleGroups.length === 0 ? (
           <div className="diff-empty-state">
             <CheckCircle2 size={22} strokeWidth={1.5} className="diff-empty-icon is-ok" />
             <div className="diff-empty-title">
-              {isEn ? 'Everything is up to date with Word' : 'Vse je usklajeno z Wordom'}
+              {activeTicket
+                ? isEn
+                  ? `No pending diff for ${activeTicket.id}`
+                  : `Za točko ${activeTicket.id} trenutno ni novih sprememb`
+                : isEn
+                  ? 'Everything is up to date with Word'
+                  : 'Vse je usklajeno z Wordom'}
             </div>
             <p className="diff-empty-desc">
-              {isEn
-                ? 'No paragraphs changed since this snapshot. Once you or your AI edit any chapter, exact replacements will appear right here.'
-                : 'Od te verzije ni spremenjen noben odstavek. Ko ti ali tvoj AI popravita katerokoli poglavje, se bodo spremembe pojavile tukaj.'}
+              {activeTicket
+                ? isEn
+                  ? 'Either this point has not been edited yet in your chapters, or it is already synced.'
+                  : 'Ta točka še ni bila spremenjena v poglavjih ali pa je že usklajena z Wordom.'
+                : isEn
+                  ? 'No paragraphs changed since this snapshot. Once you or your AI edit any chapter, exact replacements will appear right here.'
+                  : 'Od te verzije ni spremenjen noben odstavek. Ko ti ali tvoj AI popravita katerokoli poglavje, se bodo spremembe pojavile tukaj.'}
             </p>
           </div>
         ) : (
           <div className="diff-groups-list">
-            {groups.map((group) => (
+            {visibleGroups.map((group) => (
               <section key={group.file} className="diff-chapter-group">
                 <div className="diff-chapter-group-head">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

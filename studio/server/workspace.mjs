@@ -578,6 +578,8 @@ export async function listMentorTickets(rootDir) {
   const lines = raw.split('\n');
   let currentRound = 'Round #1';
   let inComment = false;
+  const verbatimByRound = new Map();
+  let inVerbatim = false;
 
   for (const line of lines) {
     if (line.includes('<!--')) inComment = true;
@@ -588,7 +590,25 @@ export async function listMentorTickets(rootDir) {
     if (inComment) continue;
 
     const roundMatch = line.match(/^##\s+(.+)$/);
-    if (roundMatch) currentRound = roundMatch[1].trim();
+    if (roundMatch) {
+      currentRound = roundMatch[1].trim();
+      inVerbatim = false;
+      continue;
+    }
+
+    if (/^###\s+.*(verbatim|original|sporočil|mail|feedback|komentar)/i.test(line)) {
+      inVerbatim = true;
+      continue;
+    }
+    if (/^###\s+/.test(line)) {
+      inVerbatim = false;
+    }
+
+    if (inVerbatim && line.trimStart().startsWith('>')) {
+      const cleaned = line.replace(/^\s*>\s?/, '');
+      if (!verbatimByRound.has(currentRound)) verbatimByRound.set(currentRound, []);
+      verbatimByRound.get(currentRound).push(cleaned);
+    }
 
     const rowMatch = line.match(/^\|\s*(M\d+)\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*`?(\[[ xX]\])`?\s*\|/);
     if (rowMatch) {
@@ -602,7 +622,12 @@ export async function listMentorTickets(rootDir) {
       });
     }
   }
-  return { raw, tickets };
+
+  const rounds = [...verbatimByRound.entries()]
+    .map(([round, textLines]) => ({ round, verbatim: textLines.join('\n').trim() }))
+    .filter((r) => r.verbatim.length > 0);
+
+  return { raw, tickets, rounds };
 }
 
 export async function addMentorFeedback(rootDir, { roundTitle, emailText, chapterHint }) {

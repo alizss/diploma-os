@@ -83,6 +83,11 @@ export interface MentorTicket {
   round: string;
 }
 
+export interface MentorRound {
+  round: string;
+  verbatim: string;
+}
+
 export interface SourceItem {
   title: string;
   reference: string;
@@ -152,6 +157,7 @@ export interface WorkspaceData {
   readiness: AssetReadiness;
   snapshots: SnapshotRecord[];
   tickets: MentorTicket[];
+  mentorRounds?: MentorRound[];
   sources: SourceItem[];
   settings: StudioSettings;
   initialChapter?: ChapterDetail | null;
