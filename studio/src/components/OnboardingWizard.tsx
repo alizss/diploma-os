@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  Copy,
   ExternalLink,
   FileText,
   FolderOpen,
@@ -12,7 +11,7 @@ import {
 } from 'lucide-react';
 import type { FolderInfo, Lang } from '../types';
 
-type AiAppId = 'cursor' | 'antigravity' | 'claude' | 'codex';
+type AiAppId = 'claude' | 'antigravity' | 'cursor' | 'codex';
 
 interface OnboardingWizardProps {
   lang: Lang;
@@ -27,60 +26,60 @@ interface OnboardingWizardProps {
 }
 
 const AI_APPS: Record<AiAppId, { name: string; url: string; stepsSl: string[]; stepsEn: string[] }> = {
-  cursor: {
-    name: 'Cursor',
-    url: 'https://cursor.com',
+  claude: {
+    name: 'Claude Desktop',
+    url: 'https://claude.ai/download',
     stepsSl: [
-      'Odpri Cursor (cursor.com) in se prijavi z navadnim računom — brez API ključa.',
-      'Klikni Open Folder in izberi mapo diploma-os (pot kopiraj spodaj).',
-      'Odpri klepet na desni (Cmd+L / Ctrl+L) in napiši začni.',
+      'Odpri aplikacijo Claude Desktop (navaden Claude račun).',
+      'Klikni zavihek Code in izberi mapo diploma-os.',
+      'V klepet napiši začni.',
     ],
     stepsEn: [
-      'Open Cursor (cursor.com) and sign in normally — no API key needed.',
-      'Click Open Folder and pick your diploma-os folder (copy path below).',
-      'Open the chat panel (Cmd+L / Ctrl+L) and type start.',
+      'Open the Claude Desktop app (regular Claude account).',
+      'Click the Code tab and select your diploma-os folder.',
+      'Type start in chat.',
     ],
   },
   antigravity: {
     name: 'Antigravity',
     url: 'https://antigravity.google',
     stepsSl: [
-      'Odpri Antigravity in se prijavi s svojim Google računom (brez API ključa).',
+      'Odpri aplikacijo Antigravity (navaden Google račun).',
       'Klikni Open Folder in izberi mapo diploma-os.',
-      'V klepet napiši začni — AI prebere mapo in te vodi naprej.',
+      'V klepet napiši začni.',
     ],
     stepsEn: [
-      'Open Antigravity and sign in with your Google account (no API key).',
+      'Open the Antigravity app (regular Google account).',
       'Click Open Folder and select your diploma-os folder.',
-      'Type start in chat — your AI loads the workspace and guides you.',
+      'Type start in chat.',
     ],
   },
-  claude: {
-    name: 'Claude Desktop',
-    url: 'https://claude.ai/download',
+  cursor: {
+    name: 'Cursor',
+    url: 'https://cursor.com',
     stepsSl: [
-      'Odpri Claude Desktop (claude.ai/download) z navadnim Claude Pro računom.',
-      'Klikni zavihek Code na vrhu in izberi mapo diploma-os.',
-      'V klepet napiši začni in klikni Allow, ko vpraša za urejanje datotek.',
+      'Odpri aplikacijo Cursor in se prijavi s svojim računom.',
+      'Klikni Open Folder in izberi mapo diploma-os.',
+      'Odpri klepet (Cmd+L / Ctrl+L) in napiši začni.',
     ],
     stepsEn: [
-      'Open Claude Desktop (claude.ai/download) with your normal Claude Pro account.',
-      'Click the Code tab at the top and select your diploma-os folder.',
-      'Type start in chat and click Allow when asked to edit files.',
+      'Open the Cursor app and sign in to your account.',
+      'Click Open Folder and select your diploma-os folder.',
+      'Open chat (Cmd+L / Ctrl+L) and type start.',
     ],
   },
   codex: {
-    name: 'Codex',
+    name: 'Codex app',
     url: 'https://chatgpt.com',
     stepsSl: [
-      'Odpri Codex in se prijavi z navadnim ChatGPT Plus računom (brez API ključa).',
+      'Odpri aplikacijo Codex (navaden ChatGPT račun).',
       'Izberi mapo diploma-os kot delovno mapo.',
-      'V klepet napiši začni — spremembe se bodo takoj pokazale tukaj.',
+      'V klepet napiši začni.',
     ],
     stepsEn: [
-      'Open Codex and sign in with your ChatGPT Plus account (no API key).',
+      'Open the Codex desktop app (regular ChatGPT account).',
       'Select your diploma-os folder as the workspace.',
-      'Type start in chat — edits sync live right back here.',
+      'Type start in chat.',
     ],
   },
 };
@@ -88,8 +87,8 @@ const AI_APPS: Record<AiAppId, { name: string; url: string; stepsSl: string[]; s
 export function OnboardingWizard(props: OnboardingWizardProps) {
   const isEn = props.lang === 'en';
   const [step, setStep] = useState<1 | 2>(1);
-  const [aiApp, setAiApp] = useState<AiAppId>('cursor');
-  const [copied, setCopied] = useState<string | null>(null);
+  const [aiApp, setAiApp] = useState<AiAppId>('claude');
+  const [copiedPath, setCopiedPath] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [droppedLog, setDroppedLog] = useState<{ name: string; folderLabel: string }[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -97,11 +96,11 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
   const guide = AI_APPS[aiApp];
   const existingFileCount = props.folders.reduce((sum, f) => sum + f.files.length, 0);
 
-  const copyText = async (key: string, text: string, msg: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopied(key);
-    props.onToast(msg);
-    window.setTimeout(() => setCopied((c) => (c === key ? null : c)), 1800);
+  const copyPath = async () => {
+    await navigator.clipboard.writeText(props.rootDir);
+    setCopiedPath(true);
+    props.onToast(isEn ? 'Folder path copied' : 'Pot do mape kopirana');
+    window.setTimeout(() => setCopiedPath(false), 1800);
   };
 
   const handleFiles = async (files: FileList | File[]) => {
@@ -188,29 +187,29 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
             ))}
           </div>
 
-          {/* STEP 1: CONNECT AI FIRST */}
+          {/* STEP 1: CONNECT AI APP */}
           {step === 1 && (
             <div className="wizard-body">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                 <h1 className="wizard-title">
-                  {isEn ? 'First, connect your AI' : 'Najprej poveži svoj AI'}
+                  {isEn ? 'Connect your AI app' : 'Poveži svojo AI aplikacijo'}
                 </h1>
                 {props.aiLiveDetected && (
                   <span className="ai-live-badge">
                     <Check size={12} strokeWidth={2.5} />
-                    <span>{isEn ? 'AI connected' : 'AI povezan'}</span>
+                    <span>{isEn ? 'Connected' : 'Povezano'}</span>
                   </span>
                 )}
               </div>
 
               <p className="wizard-sub">
                 {isEn
-                  ? 'Your AI guides you through the entire thesis natively. Once connected, everything it writes shows up cleanly here automatically.'
-                  : 'AI te sam vodi skozi celotno diplomsko delo. Ko ga povežeš, se vse, kar napiše, samodejno in čisto pokaže tukaj.'}
+                  ? 'Pick the desktop app you use with AI. Open this folder inside it and everything syncs live here.'
+                  : 'Izberi aplikacijo, v kateri uporabljaš AI. Odpri to mapo in vse spremembe se bodo v živo pokazale tukaj.'}
               </p>
 
               <div className="segmented" style={{ alignSelf: 'flex-start' }}>
-                {(['cursor', 'antigravity', 'claude', 'codex'] as AiAppId[]).map((id) => (
+                {(['claude', 'antigravity', 'cursor', 'codex'] as AiAppId[]).map((id) => (
                   <button
                     key={id}
                     className={`segmented-btn ${aiApp === id ? 'is-active' : ''}`}
@@ -227,43 +226,17 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
                 ))}
               </ol>
 
-              <div className="wizard-inline-actions">
-                <button
-                  className="btn btn-secondary btn-sm"
-                  onClick={() =>
-                    copyText(
-                      'path',
-                      props.rootDir,
-                      isEn ? 'Folder path copied' : 'Pot do mape kopirana'
-                    )
-                  }
-                >
-                  {copied === 'path' ? <Check size={13} strokeWidth={2} /> : <FolderOpen size={13} strokeWidth={1.6} />}
-                  <span>{isEn ? 'Copy folder path' : 'Kopiraj pot mape'}</span>
-                </button>
-                <button
-                  className="btn btn-secondary btn-sm"
-                  onClick={() =>
-                    copyText(
-                      'cmd',
-                      isEn ? 'start' : 'začni',
-                      isEn ? 'Copied "start"' : 'Kopirano: "začni"'
-                    )
-                  }
-                >
-                  {copied === 'cmd' ? <Check size={13} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.6} />}
-                  <span>{isEn ? 'Copy "start"' : 'Kopiraj "začni"'}</span>
-                </button>
-                <a className="btn btn-ghost btn-sm" href={guide.url} target="_blank" rel="noreferrer">
-                  <span>{guide.name}</span>
-                  <ExternalLink size={12} strokeWidth={1.6} />
-                </a>
-              </div>
-
               <div className="wizard-footer">
-                <button className="btn btn-ghost" onClick={props.onRevealFolder}>
-                  {isEn ? 'Show folder' : 'Odpri mapo'}
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <button className="btn btn-secondary btn-sm" onClick={copyPath}>
+                    {copiedPath ? <Check size={13} strokeWidth={2} /> : <FolderOpen size={13} strokeWidth={1.6} />}
+                    <span>{isEn ? 'Copy folder path' : 'Kopiraj pot mape'}</span>
+                  </button>
+                  <a className="btn btn-ghost btn-sm" href={guide.url} target="_blank" rel="noreferrer">
+                    <span>{guide.name}</span>
+                    <ExternalLink size={12} strokeWidth={1.6} />
+                  </a>
+                </div>
                 <button
                   className="btn btn-primary"
                   onClick={() => {
@@ -286,8 +259,8 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
               </h1>
               <p className="wizard-sub">
                 {isEn
-                  ? 'Faculty rules, Word template, disposition, mentor examples, or papers — drop them all here. We sort them automatically and your AI spots anything missing.'
-                  : 'Pravila fakultete, Word predlogo, dispozicijo, primere mentorja ali članke — vse spusti na eno mesto. Razvrstimo jih samodejno, AI pa ti pove, kaj še manjka.'}
+                  ? 'Faculty rules, Word template, disposition, mentor examples, or papers — drop them all here. We sort them automatically.'
+                  : 'Pravila fakultete, Word predlogo, dispozicijo, primere mentorja ali članke — vse spusti na eno mesto. Razvrstimo jih samodejno.'}
               </p>
 
               <button
@@ -348,7 +321,7 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
                         ? 'Open workspace'
                         : 'Odpri delovni prostor'
                       : isEn
-                        ? 'Nothing yet — open workspace'
+                        ? 'Skip — open workspace'
                         : 'Nimam še nič — naprej'}
                   </span>
                   <ArrowRight size={15} strokeWidth={1.7} />
