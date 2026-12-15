@@ -43,18 +43,33 @@ Keep it warm, short, and stupid simple. Ask ONLY this first:
 
 ---
 
-## Step 3: Collect Essential Info (Max 5–6 Short Questions in ONE Clean Message)
+## Step 3: Auto-Read Dropped Assets + Collect Only What's Missing
 
-Once they pick 1, 2, or 3, ask only what's needed (skip anything already visible in dropped files in `00_Uradni_dokumenti/`):
+**Smart shortcut:** First check `00_Uradni_dokumenti/`, `01_Pravila_fakultete/`, `05_Podatki_in_slike/`, and `06_Oddaja_in_zagovor/` for any files the student already dropped (e.g. `dispozicija.pdf`, `prijava.pdf`, `sklep.pdf`, existing `.docx`). **Auto-extract** university, faculty, study program (*smer*), degree level, title, mentor/co-mentor, and deadline from those files so the student never has to re-type what's already in a PDF!
 
-1. **Univerza, fakulteta & stopnja** (npr. UM FOV — VS / UNI 1. stopnja, ali UL EF — magistrska 2. stopnja)
-2. **Naslov ali okvirna tema naloge** (in ali že imaš potrjeno dispozicijo)
-3. **Ime mentorja** *(da lahko takoj poiščem njegove nedavne potrjene naloge za kalibracijo stila!)*
-4. **Tip naloge:** teoretična, anketa/kvantitativna, ali študija primera v podjetju (anonimno ali z imenom)?
-5. **Jezik pisanja** (slovenščina / angleščina / drugo) + **ciljni rok oddaje**
-6. **Končni format:** Microsoft Word (`.docx` predloga fakultete) ali LaTeX / Overleaf?
+Then ask ONLY for what is missing in ONE short, copy-pasteable block:
 
-*(If Entry Point 2 or 3: also ask them to drop their current `.docx` into `06_Oddaja_in_zagovor/` and/or paste the mentor's email right in chat.)*
+**Slovenian:**
+> Če imaš že kakršnekoli dokumente (**dispozicijo, prijavo teme, sklep, podatke iz podjetja, obstoječ Word**), jih kar zdaj vrzi v mape (`00_Uradni_dokumenti/` ali `05_Podatki_in_slike/`), pa bom večino prebral sam!
+>
+> Sicer (ali za manjkajoče) mi na kratko napiši:
+> 1. **Univerza, fakulteta, smer (program) & stopnja** *(npr. UM FOV — VS Inženiring poslovnih sistemov, 1. stopnja)*
+> 2. **Naslov ali okvirna tema naloge**
+> 3. **Mentor** *(in somentor, če ga imaš — da poiščem njegove nedavne naloge!)*
+> 4. **Tip naloge & anonimnost** *(teoretična / anketa / študija primera v podjetju — javno ali anonimno "Podjetje X"?)*
+> 5. **Katere materiale/assete že imaš?** *(npr. dispozicija, Excel podatki, intervjuji, nekaj člankov, Word predloga, del besedila — ali še nič)*
+> 6. **Jezik pisanja, končni format (Word / LaTeX) & ciljni rok oddaje**
+
+**English:**
+> If you already have any files (**proposal/disposition, approval letter, datasets, interview notes, existing Word draft**), drop them into `00_Uradni_dokumenti/` or `05_Podatki_in_slike/` now and I'll auto-extract the details!
+>
+> Otherwise, just fill in these 6 quick lines:
+> 1. **University, faculty, study program / major & degree level** *(e.g. BSc Business Systems Engineering)*
+> 2. **Thesis title or working topic**
+> 3. **Advisor / Mentor** *(+ co-advisor if any — so I can find their recent theses!)*
+> 4. **Thesis type & anonymity** *(theoretical / survey / company case study — named or anonymous "Company X"?)*
+> 5. **What assets/materials do you already have?** *(proposal, Excel/CSV data, interviews, some papers, Word template, partial draft — or nothing yet)*
+> 6. **Writing language, final format (Word / LaTeX) & target deadline**
 
 ---
 
