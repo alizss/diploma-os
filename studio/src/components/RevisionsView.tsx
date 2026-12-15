@@ -199,8 +199,8 @@ export function RevisionsView(props: RevisionsViewProps) {
               </h2>
               <p className="panel-muted" style={{ margin: '2px 0 0' }}>
                 {isEn
-                  ? 'Saved automatically when you add advisor feedback — copy only what changed.'
-                  : 'Shrani se samodejno, ko prilepiš pripombe mentorja — kopiraj samo spremembe.'}
+                  ? 'Saved automatically when you Copy for Word or add advisor feedback — copy only what changed.'
+                  : 'Shrani se samodejno ob kliku Kopiraj za Word ali ob dodajanju pripomb — kopiraj samo spremembe.'}
               </p>
             </div>
           </div>

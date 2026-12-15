@@ -12,7 +12,6 @@ import {
   BookOpen,
   Check,
   Copy,
-  Eye,
   FilePlus,
   Plus,
 } from 'lucide-react';
@@ -38,13 +37,16 @@ interface ChaptersViewProps {
   onChangeMarkdown: (file: string, md: string) => void;
   onReloadExternal: () => void;
   onDismissExternal: () => void;
+  onAfterCopyForWord: (chapterFile: string | null) => void;
   onToast: (msg: string) => void;
 }
+
+type ViewMode = 'rich' | 'md' | 'a4';
 
 export function ChaptersView(props: ChaptersViewProps) {
   const s = t(props.lang);
   const isEn = props.lang === 'en';
-  const [previewA4, setPreviewA4] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('rich');
   const [copiedJustNow, setCopiedJustNow] = useState(false);
   const activeFileRef = useRef<string | null>(props.activeFile);
   const lastLoadedRef = useRef<{ file: string | null; md: string }>({ file: null, md: '' });
@@ -93,6 +95,7 @@ export function ChaptersView(props: ChaptersViewProps) {
     await copyMarkdownForWord(props.content);
     setCopiedJustNow(true);
     props.onToast(s.copiedForWord);
+    props.onAfterCopyForWord(props.activeFile);
     window.setTimeout(() => setCopiedJustNow(false), 1800);
   };
 
@@ -187,21 +190,42 @@ export function ChaptersView(props: ChaptersViewProps) {
         ) : (
           <>
             <div className="editor-toolbar">
-              <div className="toolbar-group" style={{ gap: 8 }}>
+              <div className="toolbar-group" style={{ gap: 10 }}>
+                <div className="segmented" role="tablist">
+                  <button
+                    className={`segmented-btn ${viewMode === 'rich' ? 'is-active' : ''}`}
+                    style={{ padding: '0 9px' }}
+                    onClick={() => setViewMode('rich')}
+                    role="tab"
+                    aria-selected={viewMode === 'rich'}
+                  >
+                    {isEn ? 'Normal' : 'Običajno'}
+                  </button>
+                  <button
+                    className={`segmented-btn ${viewMode === 'md' ? 'is-active' : ''}`}
+                    style={{ padding: '0 9px' }}
+                    onClick={() => setViewMode('md')}
+                    role="tab"
+                    aria-selected={viewMode === 'md'}
+                  >
+                    MD
+                  </button>
+                  <button
+                    className={`segmented-btn ${viewMode === 'a4' ? 'is-active' : ''}`}
+                    style={{ padding: '0 9px' }}
+                    onClick={() => setViewMode('a4')}
+                    role="tab"
+                    aria-selected={viewMode === 'a4'}
+                  >
+                    A4
+                  </button>
+                </div>
+
                 {!props.compactToolbar && (
                   <span className="save-status mono-num">
                     {wordCount.toLocaleString()} {s.words} · {pageCount} {s.pages}
                   </span>
                 )}
-
-                <button
-                  className={`btn btn-ghost btn-sm ${previewA4 ? 'is-active' : ''}`}
-                  onClick={() => setPreviewA4((v) => !v)}
-                  title={previewA4 ? s.backToEdit : s.a4Preview}
-                >
-                  <Eye size={13} strokeWidth={1.6} />
-                  <span>{previewA4 ? s.backToEdit : 'A4'}</span>
-                </button>
               </div>
 
               <div className="toolbar-group" style={{ gap: 6 }}>
@@ -231,11 +255,28 @@ export function ChaptersView(props: ChaptersViewProps) {
                 </div>
               )}
 
-              {!previewA4 ? (
+              {viewMode === 'rich' && (
                 <article className={`paper-sheet font-${props.paperFont}`}>
                   <EditorContent editor={editor} />
                 </article>
-              ) : (
+              )}
+
+              {viewMode === 'md' && (
+                <div className="paper-sheet md-source-sheet">
+                  <textarea
+                    className="md-source-textarea"
+                    value={props.content}
+                    spellCheck={false}
+                    onChange={(e) => {
+                      if (props.activeFile) {
+                        props.onChangeMarkdown(props.activeFile, e.target.value);
+                      }
+                    }}
+                  />
+                </div>
+              )}
+
+              {viewMode === 'a4' && (
                 <section
                   className="a4-page"
                   style={{ fontFamily: "'Times New Roman', Times, Georgia, serif", fontSize: '12pt', lineHeight: 1.5 }}

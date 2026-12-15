@@ -3102,6 +3102,27 @@ select:focus-visible {
   color: var(--ink-secondary);
 }
 
+.md-source-sheet {
+  padding: 28px 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+.md-source-textarea {
+  width: 100%;
+  flex: 1 1 0;
+  min-height: calc(100vh - 230px);
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.72;
+  tab-size: 2;
+}
+
 @media print {
   .topbar,
   .sidebar-left,

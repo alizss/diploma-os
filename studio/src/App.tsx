@@ -421,6 +421,21 @@ export function App() {
             onChangeMarkdown={handleChangeMarkdown}
             onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
             onDismissExternal={() => setExternalUpdatePending(false)}
+            onAfterCopyForWord={async (chapterFile) => {
+              // Auto-snapshot silently when copying for Word so Popravki tracks exact diffs from what went into Word
+              try {
+                await flushPendingSave();
+                const ch = workspace.chapters.find((c) => c.file === chapterFile);
+                const note =
+                  lang === 'en'
+                    ? `Copied to Word${ch ? ` — ${ch.title}` : ''}`
+                    : `Kopirano za Word${ch ? ` — ${ch.title}` : ''}`;
+                await api.createSnapshot(undefined, note);
+                await refreshWorkspace(false);
+              } catch {
+                // non-blocking
+              }
+            }}
             onToast={showToast}
           />
         )}
