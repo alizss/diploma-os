@@ -2773,6 +2773,315 @@ select:focus-visible {
   z-index: 10;
 }
 
+/* --- Left Chapter Rail Thesis Header --- */
+.rail-thesis-card {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px 10px;
+  border-radius: var(--r-sm);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.rail-thesis-card:hover {
+  background: var(--bg-hover);
+}
+
+.rail-thesis-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rail-thesis-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rail-thesis-edit {
+  color: var(--ink-muted);
+  opacity: 0;
+  flex: none;
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.rail-thesis-card:hover .rail-thesis-edit {
+  opacity: 1;
+}
+
+.rail-thesis-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Right Finder / IDE-Style Files Sidebar --- */
+.files-pane {
+  width: 268px;
+  flex: none;
+  border-left: 1px solid var(--border);
+  background: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.files-pane.is-dragover {
+  background: var(--accent-soft);
+}
+
+.files-pane-header {
+  height: 44px;
+  flex: none;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.files-pane-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+}
+
+.files-search-wrap {
+  padding: 8px 10px;
+  position: relative;
+  flex: none;
+}
+
+.files-search-icon {
+  position: absolute;
+  left: 19px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.files-search-input {
+  width: 100%;
+  height: 28px;
+  padding: 0 10px 0 28px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-size: 12px;
+  outline: none;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.files-search-input:focus {
+  border-color: var(--accent);
+}
+
+.files-search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.files-tree-scroll {
+  flex: 1 1 0;
+  overflow-y: auto;
+  padding: 2px 6px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ft-folder-group {
+  border-radius: var(--r-sm);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.ft-folder-group.is-dragover {
+  background: var(--accent-soft);
+}
+
+.ft-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--r-xs);
+}
+
+.ft-folder-row:hover {
+  background: var(--bg-hover);
+}
+
+.ft-folder-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.ft-chevron {
+  color: var(--ink-muted);
+  flex: none;
+}
+
+.ft-folder-icon {
+  color: var(--ink-secondary);
+  flex: none;
+}
+
+.ft-folder-name {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ft-count {
+  font-size: 11px;
+  color: var(--ink-muted);
+  flex: none;
+}
+
+.ft-folder-add {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border-radius: var(--r-xs);
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.ft-folder-row:hover .ft-folder-add {
+  opacity: 1;
+}
+
+.ft-folder-add:hover {
+  color: var(--ink-primary);
+  background: var(--bg-active);
+}
+
+.ft-children {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 4px;
+}
+
+.ft-file-row {
+  height: 27px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--r-xs);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.ft-file-row:hover {
+  background: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.ft-file-row.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.ft-icon {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.ft-icon.is-pdf {
+  color: #e05252;
+}
+
+.ft-icon.is-doc {
+  color: #2b7de9;
+}
+
+.ft-icon.is-data {
+  color: #2e9e62;
+}
+
+.ft-icon.is-md {
+  color: #8b6ce8;
+}
+
+.ft-icon.is-img {
+  color: #d9822b;
+}
+
+.ft-file-name {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ft-file-del {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  opacity: 0;
+  flex: none;
+  transition: opacity var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.ft-file-row:hover .ft-file-del {
+  opacity: 1;
+}
+
+.ft-file-del:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.ft-empty-row {
+  height: 25px;
+  padding: 0 8px;
+  text-align: left;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  border-radius: var(--r-xs);
+}
+
+.ft-empty-row:not(:disabled):hover {
+  background: var(--bg-hover);
+  color: var(--ink-secondary);
+}
+
 @media print {
   .topbar,
   .sidebar-left,

@@ -1,9 +1,9 @@
 import {
   BookOpen,
-  Compass,
   FileText,
   GitCompare,
   Moon,
+  PanelRight,
   Sun,
 } from 'lucide-react';
 import type { AppTab, Lang, Theme } from '../types';
@@ -18,15 +18,19 @@ interface TopNavProps {
   onTabChange: (tab: AppTab) => void;
   saveState: 'saved' | 'saving' | 'unsaved';
   openTicketCount: number;
+  showFilesPane: boolean;
+  onToggleFilesPane: () => void;
+  onOpenWizard: () => void;
 }
 
 export function TopNav(props: TopNavProps) {
   const s = t(props.lang);
+  const isEn = props.lang === 'en';
 
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <button className="brand-mark" onClick={() => props.onTabChange('home')}>
+        <button className="brand-mark" onClick={() => props.onTabChange('chapters')}>
           <span className="brand-glyph">
             <BookOpen size={13} strokeWidth={2} />
           </span>
@@ -46,15 +50,6 @@ export function TopNav(props: TopNavProps) {
 
       <nav className="topbar-center" role="tablist">
         <div className="segmented top-tabs">
-          <button
-            className={`segmented-btn ${props.activeTab === 'home' ? 'is-active' : ''}`}
-            onClick={() => props.onTabChange('home')}
-            role="tab"
-            aria-selected={props.activeTab === 'home'}
-          >
-            <Compass size={14} strokeWidth={1.6} />
-            <span>{s.tabHome}</span>
-          </button>
           <button
             className={`segmented-btn ${props.activeTab === 'chapters' ? 'is-active' : ''}`}
             onClick={() => props.onTabChange('chapters')}
@@ -80,6 +75,10 @@ export function TopNav(props: TopNavProps) {
       </nav>
 
       <div className="topbar-right">
+        <button className="btn btn-ghost btn-sm" onClick={props.onOpenWizard}>
+          <span>{isEn ? 'AI guide' : 'Vodič za AI'}</span>
+        </button>
+
         <div className="segmented">
           <button
             className={`segmented-btn ${props.lang === 'sl' ? 'is-active' : ''}`}
@@ -100,6 +99,17 @@ export function TopNav(props: TopNavProps) {
         <button className="icon-btn" onClick={props.onToggleTheme} aria-label="Toggle theme">
           {props.theme === 'dark' ? <Sun size={16} strokeWidth={1.6} /> : <Moon size={16} strokeWidth={1.6} />}
         </button>
+
+        {props.activeTab === 'chapters' && (
+          <button
+            className={`icon-btn ${props.showFilesPane ? 'is-active' : ''}`}
+            onClick={props.onToggleFilesPane}
+            title={isEn ? 'Toggle Files sidebar' : 'Pokaži / skrij Datoteke'}
+            aria-label="Toggle files sidebar"
+          >
+            <PanelRight size={16} strokeWidth={1.6} />
+          </button>
+        )}
       </div>
     </header>
   );

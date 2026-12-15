@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { TopNav } from './components/TopNav';
 import { OnboardingWizard } from './components/OnboardingWizard';
-import { HomeView } from './components/HomeView';
 import { ChaptersView } from './components/ChaptersView';
+import { FilesSidebar } from './components/FilesSidebar';
 import { RevisionsView } from './components/RevisionsView';
 import { ChecksView } from './components/ChecksView';
 import { FileViewer, type ActivePreviewFile } from './components/FileViewer';
@@ -53,13 +53,17 @@ export function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
-  const [paperFont, setPaperFont] = useState<PaperFont>(() => (localStorage.getItem('diploma-os-font') as PaperFont) || 'serif');
+  const [paperFont] = useState<PaperFont>(() => (localStorage.getItem('diploma-os-font') as PaperFont) || 'serif');
 
   const [activeTab, setActiveTab] = useState<AppTab>(() => {
     const p = new URLSearchParams(window.location.search).get('tab');
-    if (p === 'home' || p === 'chapters' || p === 'revisions') return p;
-    return 'home';
+    if (p === 'revisions') return 'revisions';
+    return 'chapters';
   });
+
+  const [showFilesPane, setShowFilesPane] = useState<boolean>(
+    () => localStorage.getItem('diploma-os-files-pane') !== '0'
+  );
 
   const [workspace, setWorkspace] = useState<WorkspaceData | null>(boot);
   const [activeFile, setActiveFile] = useState<string | null>(boot?.initialChapter?.file || null);
@@ -90,7 +94,6 @@ export function App() {
   });
   const [toast, setToast] = useState<string | null>(null);
 
-  // Per-file pending save tracker — prevents cross-chapter overwrites on fast switching
   const pendingSaveRef = useRef<{ file: string; content: string; timer: number } | null>(null);
   const activeFileRef = useRef<string | null>(activeFile);
   activeFileRef.current = activeFile;
@@ -110,8 +113,8 @@ export function App() {
   }, [lang]);
 
   useEffect(() => {
-    localStorage.setItem('diploma-os-font', paperFont);
-  }, [paperFont]);
+    localStorage.setItem('diploma-os-files-pane', showFilesPane ? '1' : '0');
+  }, [showFilesPane]);
 
   const flushPendingSave = useCallback(async () => {
     const pending = pendingSaveRef.current;
@@ -173,12 +176,11 @@ export function App() {
       try {
         const payload = JSON.parse((ev as MessageEvent).data) as { files: string[]; external: boolean };
         if (!payload.external) return;
-        // External write detected (AI updated _sistem/ or 04_Poglavja/) -> auto-mark AI connected!
         if (payload.files.some((f) => f.startsWith('_sistem/') || f.startsWith('04_Poglavja/'))) {
           setAiLiveDetected(true);
           localStorage.setItem('diploma-os-ai-connected', '1');
         }
-        refreshWorkspace(false);
+        refreshWorkspace(true);
         const cur = activeFileRef.current;
         if (cur && payload.files.some((f) => f.endsWith(cur))) {
           setExternalUpdatePending(true);
@@ -247,6 +249,40 @@ export function App() {
     showToast(lang === 'en' ? 'Created 8 academic chapters' : 'Ustvarjenih 8 poglavij');
   };
 
+  const handleCopyStartPrompt = async () => {
+    if (!workspace) return;
+    const haveLines = workspace.readiness.items
+      .filter((i) => i.files.length > 0)
+      .map((i) => `- ${i.dir}/: ${i.files.map((f) => f.name).join(', ')}`);
+    const missing = lang === 'en' ? workspace.readiness.missingEn : workspace.readiness.missingSl;
+    const prompt =
+      lang === 'en'
+        ? [
+            'start',
+            '',
+            'Files I already added:',
+            ...(haveLines.length ? haveLines : ['- None yet']),
+            ...(missing.length ? ['', 'Still missing:', ...missing.map((m) => `- ${m}`)] : []),
+            '',
+            'Please inspect my files, extract faculty rules & mentor style, and guide me to start writing.',
+          ].join('\n')
+        : [
+            'začni',
+            '',
+            'Datoteke, ki sem jih že dodal/a:',
+            ...(haveLines.length ? haveLines : ['- Še brez datotek']),
+            ...(missing.length ? ['', 'Kaj še manjka:', ...missing.map((m) => `- ${m}`)] : []),
+            '',
+            'Prosim preglej naložene datoteke, izvleci pravila fakultete in slog mentorja ter začniva pisati.',
+          ].join('\n');
+    await navigator.clipboard.writeText(prompt);
+    showToast(
+      lang === 'en'
+        ? 'Starter prompt copied — paste into your AI chat'
+        : 'Začetni ukaz kopiran — prilepi ga v svoj AI klepet'
+    );
+  };
+
   const handleUploadFiles = async (folderId: string, files: FileList | File[]) => {
     const list = Array.from(files);
     for (const f of list) {
@@ -285,6 +321,10 @@ export function App() {
 
   const handleDeleteFile = async (folderId: string, fileName: string) => {
     await api.deleteFile(folderId, fileName);
+    if (previewFile && previewFile.folderId === folderId && previewFile.name === fileName) {
+      setPreviewFile(null);
+      setPreviewExpanded(false);
+    }
     await refreshWorkspace(false);
   };
 
@@ -333,12 +373,13 @@ export function App() {
           lang={lang}
           onLangChange={setLang}
           rootDir={workspace.rootDir}
-          folders={workspace.folders}
+          folders={workspace.folders.filter((f) => f.id !== 'system')}
           aiLiveDetected={aiLiveDetected}
           onUploadSmartFiles={handleUploadSmartFiles}
           onRevealFolder={() => api.revealFolder()}
           onFinish={() => {
             localStorage.setItem('diploma-os-wizard-done', '1');
+            setActiveTab('chapters');
             setShowWizard(false);
           }}
           onToast={showToast}
@@ -349,6 +390,7 @@ export function App() {
   }
 
   const openTicketCount = workspace.tickets.filter((tk) => !tk.done).length;
+  const activePreviewKey = previewFile ? `${previewFile.folderId}:${previewFile.name}` : null;
 
   return (
     <div className="app-shell">
@@ -364,72 +406,34 @@ export function App() {
         }}
         saveState={saveState}
         openTicketCount={openTicketCount}
+        showFilesPane={showFilesPane}
+        onToggleFilesPane={() => setShowFilesPane((v) => !v)}
+        onOpenWizard={() => setShowWizard(true)}
       />
 
       <div className="workspace-body">
         {(!previewFile || !previewExpanded) && (
           <>
-            {activeTab === 'home' && (
-              <HomeView
-                lang={lang}
-                rootDir={workspace.rootDir}
-                meta={workspace.meta}
-                chapters={workspace.chapters}
-                folders={workspace.folders}
-                readiness={workspace.readiness}
-                snapshots={workspace.snapshots}
-                tickets={workspace.tickets}
-                aiLiveDetected={aiLiveDetected}
-                onOpenProjectSetup={() => setModal('project')}
-                onOpenWizard={() => setShowWizard(true)}
-                onSeedDefaults={handleSeedDefaults}
-                onGoToChapters={() => setActiveTab('chapters')}
-                onGoToRevisions={() => setActiveTab('revisions')}
-                onUploadFiles={handleUploadFiles}
-                onUploadSmartFiles={handleUploadSmartFiles}
-                onDeleteFile={handleDeleteFile}
-                onPreviewFile={(folder, file) =>
-                  setPreviewFile({
-                    folderId: folder.id,
-                    folderLabel: lang === 'en' ? folder.labelEn : folder.labelSl,
-                    name: file.name,
-                    ext: file.ext,
-                    size: file.size,
-                  })
-                }
-                onRevealFolder={(dir) => api.revealFolder(dir)}
-                onToast={showToast}
-              />
-            )}
-
             {activeTab === 'chapters' && (
               <ChaptersView
                 lang={lang}
+                meta={workspace.meta}
                 chapters={workspace.chapters}
-                folders={workspace.folders}
                 activeFile={activeFile}
                 content={activeContent}
                 paperFont={paperFont}
-                onPaperFontChange={setPaperFont}
                 externalUpdatePending={externalUpdatePending}
                 onSelectChapter={(file) => selectChapter(file)}
                 onCreateChapter={handleCreateChapter}
                 onSeedDefaults={handleSeedDefaults}
+                onCopyStartPrompt={handleCopyStartPrompt}
                 onChangeMarkdown={handleChangeMarkdown}
                 onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
                 onDismissExternal={() => setExternalUpdatePending(false)}
                 onQuickSnapshot={() => handleCreateSnapshot()}
                 onOpenExport={() => setModal('export')}
                 onOpenChecks={handleOpenChecksModal}
-                onPreviewFile={(folder, file) =>
-                  setPreviewFile({
-                    folderId: folder.id,
-                    folderLabel: lang === 'en' ? folder.labelEn : folder.labelSl,
-                    name: file.name,
-                    ext: file.ext,
-                    size: file.size,
-                  })
-                }
+                onOpenProjectSetup={() => setModal('project')}
                 onToast={showToast}
               />
             )}
@@ -466,6 +470,27 @@ export function App() {
               setPreviewFile(null);
               setPreviewExpanded(false);
             }}
+          />
+        )}
+
+        {activeTab === 'chapters' && showFilesPane && (
+          <FilesSidebar
+            lang={lang}
+            folders={workspace.folders}
+            activePreviewKey={activePreviewKey}
+            onPreviewFile={(folder, file) =>
+              setPreviewFile({
+                folderId: folder.id,
+                folderLabel: lang === 'en' ? folder.labelEn : folder.labelSl,
+                name: file.name,
+                ext: file.ext,
+                size: file.size,
+              })
+            }
+            onUploadFiles={handleUploadFiles}
+            onUploadSmartFiles={handleUploadSmartFiles}
+            onDeleteFile={handleDeleteFile}
+            onRevealFolder={(dir) => api.revealFolder(dir)}
           />
         )}
       </div>

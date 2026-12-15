@@ -9,6 +9,7 @@ export const FOLDERS = [
   { id: 'literature', dir: '03_Literatura', labelSl: 'Literatura in viri', labelEn: 'Literature & sources', descSl: 'Članki PDF, knjige, poročila', descEn: 'Paper PDFs, books, reports' },
   { id: 'data', dir: '05_Podatki_in_slike', labelSl: 'Podatki in slike', labelEn: 'Data & figures', descSl: 'Excel, ankete, grafi, PNG slike', descEn: 'Excel, surveys, charts, PNG figures' },
   { id: 'exports', dir: '06_Oddaja_in_zagovor', labelSl: 'Oddaja in izvozi', labelEn: 'Submissions & exports', descSl: 'Izvožene Word (.docx) verzije, zagovor', descEn: 'Exported Word (.docx) builds, defense' },
+  { id: 'system', dir: '_sistem', labelSl: 'AI spomin (_sistem)', labelEn: 'AI memory (_sistem)', descSl: 'Kontekst, pravila, viri, napredek', descEn: 'Context, rules, sources, progress' },
 ];
 
 export const DEFAULT_CHAPTERS_SL = [
