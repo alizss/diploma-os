@@ -1542,29 +1542,34 @@ select:focus-visible {
   border-left: 1px solid var(--border);
 }
 
-/* Split-mode breathing room so text and buttons never squish even with sidebar open */
+/* Split-mode breathing room so BOTH sidebars + 50/50 Editor & PDF fit cleanly with zero squishing */
 .workspace-body.is-split-active .editor-scroll {
   padding: 16px 14px 48px;
 }
 
 .workspace-body.is-split-active .paper-sheet {
-  padding: 28px 30px 48px;
+  padding: 28px 28px 48px;
 }
 
 .workspace-body.is-split-active .editor-toolbar {
   padding: 0 10px;
 }
 
-.workspace-body.is-split-active .editor-toolbar .save-status {
-  display: none;
-}
-
 .workspace-body.is-split-active .files-pane {
-  width: 232px;
+  width: 224px;
 }
 
 .workspace-body.is-split-active .chapter-rail {
-  width: 204px;
+  width: 196px;
+}
+
+.workspace-body.is-split-active .ProseMirror h1 {
+  font-size: 24px;
+}
+
+.workspace-body.is-split-active .paper-sheet.font-serif .ProseMirror {
+  font-size: 16px;
+  line-height: 1.65;
 }
 
 .two-col-shell.is-rail-only {

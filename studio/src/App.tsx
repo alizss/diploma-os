@@ -75,8 +75,23 @@ export function App() {
     () => localStorage.getItem('diploma-os-ai-connected') === '1'
   );
 
-  const [previewFile, setPreviewFile] = useState<ActivePreviewFile | null>(null);
-  const [previewSplit, setPreviewSplit] = useState(false);
+  const [previewFile, setPreviewFile] = useState<ActivePreviewFile | null>(() => {
+    const qp = new URLSearchParams(window.location.search).get('preview');
+    if (!qp || !boot) return null;
+    const [folderId, ...rest] = qp.split(':');
+    const name = rest.join(':');
+    const folder = boot.folders.find((f) => f.id === folderId);
+    const file = folder?.files.find((f) => f.name === name);
+    if (!folder || !file) return null;
+    return {
+      folderId: folder.id,
+      folderLabel: folder.labelSl,
+      name: file.name,
+      ext: file.ext,
+      size: file.size,
+    };
+  });
+  const [previewSplit, setPreviewSplit] = useState(true);
 
   const [checks, setChecks] = useState<ChecksResult | null>(null);
   const [checksLoading, setChecksLoading] = useState(false);
@@ -324,7 +339,7 @@ export function App() {
     await api.deleteFile(folderId, fileName);
     if (previewFile && previewFile.folderId === folderId && previewFile.name === fileName) {
       setPreviewFile(null);
-      setPreviewSplit(false);
+      setPreviewSplit(true);
     }
     await refreshWorkspace(false);
   };
@@ -426,6 +441,7 @@ export function App() {
             externalUpdatePending={externalUpdatePending}
             hideRail={!showChaptersPane}
             hideEditor={Boolean(previewFile && !previewSplit)}
+            compactToolbar={Boolean(previewFile && previewSplit)}
             onSelectChapter={(file) => {
               if (!previewSplit) {
                 setPreviewFile(null);
@@ -471,21 +487,10 @@ export function App() {
             lang={lang}
             file={previewFile}
             splitMode={previewSplit}
-            onToggleSplit={() => {
-              setPreviewSplit((cur) => {
-                const next = !cur;
-                if (next && window.innerWidth < 1520) {
-                  setShowChaptersPane(false);
-                } else if (!next) {
-                  setShowChaptersPane(true);
-                }
-                return next;
-              });
-            }}
+            onToggleSplit={() => setPreviewSplit((cur) => !cur)}
             onClose={() => {
               setPreviewFile(null);
-              setPreviewSplit(false);
-              setShowChaptersPane(true);
+              setPreviewSplit(true);
             }}
           />
         )}
@@ -495,15 +500,16 @@ export function App() {
             lang={lang}
             folders={workspace.folders}
             activePreviewKey={activePreviewKey}
-            onPreviewFile={(folder, file) =>
+            onPreviewFile={(folder, file) => {
               setPreviewFile({
                 folderId: folder.id,
                 folderLabel: lang === 'en' ? folder.labelEn : folder.labelSl,
                 name: file.name,
                 ext: file.ext,
                 size: file.size,
-              })
-            }
+              });
+              setPreviewSplit(true);
+            }}
             onUploadFiles={handleUploadFiles}
             onUploadSmartFiles={handleUploadSmartFiles}
             onDeleteFile={handleDeleteFile}

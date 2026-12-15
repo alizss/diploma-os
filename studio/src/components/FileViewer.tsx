@@ -5,6 +5,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Maximize2,
   X,
 } from 'lucide-react';
 import type { Lang } from '../types';
@@ -87,32 +88,31 @@ export function FileViewer({ lang, file, splitMode, onToggleSplit, onClose }: Fi
               onClick={onClose}
             >
               <ArrowLeft size={14} strokeWidth={1.7} />
-              <span>{isEn ? 'Back to thesis' : 'Nazaj na nalogo'}</span>
+              <span>{isEn ? 'Back' : 'Nazaj'}</span>
             </button>
           )}
           <FileText size={14} strokeWidth={1.6} style={{ color: 'var(--ink-secondary)', flex: 'none' }} />
           <span className="file-viewer-name" title={file.name}>
             {file.name}
           </span>
-          <span className="file-viewer-badge">{file.folderLabel}</span>
+          {!splitMode && <span className="file-viewer-badge">{file.folderLabel}</span>}
         </div>
 
-        <div className="toolbar-group" style={{ gap: 4 }}>
+        <div className="toolbar-group" style={{ gap: 2 }}>
           <button
-            className={`btn btn-ghost btn-sm ${splitMode ? 'is-active' : ''}`}
+            className="tool-btn"
             onClick={onToggleSplit}
             title={
               splitMode
                 ? isEn
-                  ? 'Exit split view'
-                  : 'Zapri deljeni pogled'
+                  ? 'Expand file to full center'
+                  : 'Razširi na celoten pogled'
                 : isEn
-                  ? 'Side-by-side with chapter'
+                  ? 'Split side-by-side with chapter'
                   : 'Vzporedno s poglavjem'
             }
           >
-            <Columns2 size={14} strokeWidth={1.6} />
-            <span>{splitMode ? (isEn ? 'Single' : 'Enojno') : isEn ? 'Split' : 'Vzporedno'}</span>
+            {splitMode ? <Maximize2 size={14} strokeWidth={1.6} /> : <Columns2 size={14} strokeWidth={1.6} />}
           </button>
           <button
             className="tool-btn"

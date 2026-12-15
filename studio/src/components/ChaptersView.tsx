@@ -34,6 +34,7 @@ interface ChaptersViewProps {
   externalUpdatePending: boolean;
   hideRail?: boolean;
   hideEditor?: boolean;
+  compactToolbar?: boolean;
   onSelectChapter: (file: string) => void;
   onCreateChapter: () => void;
   onSeedDefaults: () => void;
@@ -108,8 +109,8 @@ export function ChaptersView(props: ChaptersViewProps) {
   const pageCount = Math.max(0.1, Math.round((wordCount / 300) * 10) / 10);
 
   return (
-    <div className={`two-col-shell ${props.hideEditor ? 'is-rail-only' : ''}`}>
-      {/* Calm Left Chapter Rail */}
+    <>
+      {/* Calm Left Chapter Rail (direct flex sibling so Editor + PDF split 50/50 cleanly) */}
       {!props.hideRail && (
         <aside className="chapter-rail">
           <button className="rail-thesis-card" onClick={props.onOpenProjectSetup} title={s.editThesisInfo}>
@@ -195,34 +196,51 @@ export function ChaptersView(props: ChaptersViewProps) {
         ) : (
           <>
             <div className="editor-toolbar">
-              <div className="toolbar-group" style={{ gap: 10 }}>
-                <span className="save-status mono-num">
-                  {wordCount.toLocaleString()} {s.words} · {pageCount} {s.pages}
-                </span>
+              <div className="toolbar-group" style={{ gap: 8 }}>
+                {!props.compactToolbar && (
+                  <span className="save-status mono-num">
+                    {wordCount.toLocaleString()} {s.words} · {pageCount} {s.pages}
+                  </span>
+                )}
 
                 <button
                   className={`btn btn-ghost btn-sm ${previewA4 ? 'is-active' : ''}`}
                   onClick={() => setPreviewA4((v) => !v)}
+                  title={previewA4 ? s.backToEdit : s.a4Preview}
                 >
                   <Eye size={13} strokeWidth={1.6} />
                   <span>{previewA4 ? s.backToEdit : 'A4'}</span>
                 </button>
               </div>
 
-              <div className="toolbar-group" style={{ gap: 6 }}>
-                <button className="btn btn-secondary btn-sm" onClick={props.onOpenChecks}>
-                  <ShieldCheck size={13} strokeWidth={1.6} />
-                  <span>{s.tabChecks}</span>
+              <div className="toolbar-group" style={{ gap: 4 }}>
+                <button
+                  className={props.compactToolbar ? 'icon-btn' : 'btn btn-secondary btn-sm'}
+                  style={props.compactToolbar ? { width: 28, height: 28 } : undefined}
+                  onClick={props.onOpenChecks}
+                  title={s.tabChecks}
+                >
+                  <ShieldCheck size={14} strokeWidth={1.6} />
+                  {!props.compactToolbar && <span>{s.tabChecks}</span>}
                 </button>
 
-                <button className="btn btn-secondary btn-sm" onClick={props.onQuickSnapshot}>
-                  <History size={13} strokeWidth={1.6} />
-                  <span>{s.saveVersion}</span>
+                <button
+                  className={props.compactToolbar ? 'icon-btn' : 'btn btn-secondary btn-sm'}
+                  style={props.compactToolbar ? { width: 28, height: 28 } : undefined}
+                  onClick={props.onQuickSnapshot}
+                  title={s.saveVersion}
+                >
+                  <History size={14} strokeWidth={1.6} />
+                  {!props.compactToolbar && <span>{s.saveVersion}</span>}
                 </button>
 
-                <button className="btn btn-primary btn-sm" onClick={handleCopyForWord}>
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={handleCopyForWord}
+                  title={s.copyForWord}
+                >
                   {copiedJustNow ? <Check size={14} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.7} />}
-                  <span>{s.copyForWord}</span>
+                  <span>{props.compactToolbar ? (isEn ? 'Copy' : 'Kopiraj') : s.copyForWord}</span>
                 </button>
 
                 <button className="icon-btn" style={{ width: 28, height: 28 }} onClick={props.onOpenExport} title={s.exportDocx}>
@@ -264,6 +282,6 @@ export function ChaptersView(props: ChaptersViewProps) {
         )}
         </main>
       )}
-    </div>
+    </>
   );
 }
