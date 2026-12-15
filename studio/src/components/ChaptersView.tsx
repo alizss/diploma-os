@@ -18,7 +18,6 @@ import {
   History,
   Pencil,
   Plus,
-  ShieldCheck,
 } from 'lucide-react';
 import type { ChapterSummary, Lang, PaperFont, ProjectMeta } from '../types';
 import { t } from '../lib/i18n';
@@ -44,7 +43,6 @@ interface ChaptersViewProps {
   onDismissExternal: () => void;
   onQuickSnapshot: () => void;
   onOpenExport: () => void;
-  onOpenChecks: () => void;
   onOpenProjectSetup: () => void;
   onToast: (msg: string) => void;
 }
@@ -213,17 +211,7 @@ export function ChaptersView(props: ChaptersViewProps) {
                 </button>
               </div>
 
-              <div className="toolbar-group" style={{ gap: 4 }}>
-                <button
-                  className={props.compactToolbar ? 'icon-btn' : 'btn btn-secondary btn-sm'}
-                  style={props.compactToolbar ? { width: 28, height: 28 } : undefined}
-                  onClick={props.onOpenChecks}
-                  title={s.tabChecks}
-                >
-                  <ShieldCheck size={14} strokeWidth={1.6} />
-                  {!props.compactToolbar && <span>{s.tabChecks}</span>}
-                </button>
-
+              <div className="toolbar-group" style={{ gap: 6 }}>
                 <button
                   className={props.compactToolbar ? 'icon-btn' : 'btn btn-secondary btn-sm'}
                   style={props.compactToolbar ? { width: 28, height: 28 } : undefined}

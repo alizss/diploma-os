@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
 import { TopNav } from './components/TopNav';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { ChaptersView } from './components/ChaptersView';
 import { FilesSidebar } from './components/FilesSidebar';
 import { RevisionsView } from './components/RevisionsView';
-import { ChecksView } from './components/ChecksView';
 import { FileViewer, type ActivePreviewFile } from './components/FileViewer';
 import { ExportModal, ProjectModal } from './components/Modals';
 import { api } from './lib/api';
 import { countWordsFromText } from './lib/markdown';
 import type {
   AppTab,
-  ChecksResult,
   Lang,
   PaperFont,
   ProjectMeta,
@@ -53,7 +50,7 @@ export function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
-  const [paperFont] = useState<PaperFont>(() => (localStorage.getItem('diploma-os-font') as PaperFont) || 'serif');
+  const [paperFont] = useState<PaperFont>('sans');
 
   const [activeTab, setActiveTab] = useState<AppTab>(() => {
     const p = new URLSearchParams(window.location.search).get('tab');
@@ -93,9 +90,7 @@ export function App() {
   });
   const [previewSplit, setPreviewSplit] = useState(true);
 
-  const [checks, setChecks] = useState<ChecksResult | null>(null);
-  const [checksLoading, setChecksLoading] = useState(false);
-  const [modal, setModal] = useState<'project' | 'export' | 'checks' | null>(null);
+  const [modal, setModal] = useState<'project' | 'export' | null>(null);
   const [showWizard, setShowWizard] = useState<boolean>(() => {
     const qp = new URLSearchParams(window.location.search).get('wizard');
     if (qp === '1') return true;
@@ -360,24 +355,6 @@ export function App() {
     showToast(lang === 'en' ? `Restored from ${snapshotId}` : `Obnovljeno iz ${snapshotId}`);
   };
 
-  const handleRunChecks = async () => {
-    await flushPendingSave();
-    setChecksLoading(true);
-    try {
-      const res = await api.runChecks();
-      setChecks(res);
-    } finally {
-      setChecksLoading(false);
-    }
-  };
-
-  const handleOpenChecksModal = () => {
-    setModal('checks');
-    if (!checks) {
-      handleRunChecks();
-    }
-  };
-
   if (!workspace) {
     return <div className="app-shell" />;
   }
@@ -456,7 +433,6 @@ export function App() {
             onDismissExternal={() => setExternalUpdatePending(false)}
             onQuickSnapshot={() => handleCreateSnapshot()}
             onOpenExport={() => setModal('export')}
-            onOpenChecks={handleOpenChecksModal}
             onOpenProjectSetup={() => setModal('project')}
             onToast={showToast}
           />
@@ -544,32 +520,6 @@ export function App() {
           }}
           onClose={() => setModal(null)}
         />
-      )}
-
-      {modal === 'checks' && (
-        <div className="modal-backdrop" onClick={() => setModal(null)}>
-          <div className="checks-modal" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="icon-btn checks-modal-close"
-              onClick={() => setModal(null)}
-              aria-label="Close"
-            >
-              <X size={16} strokeWidth={1.8} />
-            </button>
-            <ChecksView
-              lang={lang}
-              checks={checks}
-              checksLoading={checksLoading}
-              sources={workspace.sources}
-              onRunChecks={handleRunChecks}
-              onAddSource={async (payload) => {
-                const res = await api.addSource(payload);
-                setWorkspace((prev) => (prev ? { ...prev, sources: res.sources } : prev));
-              }}
-              onToast={showToast}
-            />
-          </div>
-        </div>
       )}
 
       {toast && <div className="toast">{toast}</div>}

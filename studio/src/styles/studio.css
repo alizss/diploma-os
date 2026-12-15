@@ -715,16 +715,12 @@ select:focus-visible {
   }
 }
 
-.paper-sheet.font-serif .ProseMirror {
-  font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.72;
-}
-
+.paper-sheet.font-serif .ProseMirror,
 .paper-sheet.font-sans .ProseMirror {
   font-family: var(--font-ui);
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.72;
+  letter-spacing: -0.004em;
 }
 
 .ProseMirror {
@@ -1567,9 +1563,9 @@ select:focus-visible {
   font-size: 24px;
 }
 
-.workspace-body.is-split-active .paper-sheet.font-serif .ProseMirror {
-  font-size: 16px;
-  line-height: 1.65;
+.workspace-body.is-split-active .paper-sheet .ProseMirror {
+  font-size: 14.5px;
+  line-height: 1.68;
 }
 
 .two-col-shell.is-rail-only {
