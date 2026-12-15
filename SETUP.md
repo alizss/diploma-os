@@ -1,5 +1,7 @@
 # 🛠️ Setup Guide (Plug & Play — 5 Minutes)
 
+![Start in 5 Minutes — Zero Coding Needed](./assets/quickstart-4-steps.jpg)
+
 You only need **3 core tools** to run **Diploma OS** from A to Z.
 
 ---

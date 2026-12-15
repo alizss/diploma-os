@@ -1,3 +1,5 @@
+![Diploma OS — Slovenski vodič od A do Ž](./assets/hero-banner.jpg)
+
 # 🎓 Diploma OS — Slovenski vodič (od A do Ž)
 
 **Brez programiranja. Brez tehničnega žargona. Od praznega lista (ali komentarjev mentorja) do oddaje in zagovora.**
@@ -7,6 +9,8 @@ Ta sistem je nastal iz prave izkušnje pisanja in uspešnega zagovora diplomske 
 ---
 
 ## Začni v 4 preprostih korakih (~5 minut)
+
+![Začni v 5 minutah brez programiranja](./assets/quickstart-4-steps.jpg)
 
 1. **Namesti eno AI aplikacijo** (če je še nimaš) → glej preprost 2-minutni vodič v **[NASTAVITEV.md](./NASTAVITEV.md)** *(priporočamo Antigravity, Cursor, Claude Desktop ali Codex — NE navadnega ChatGPT v brskalniku!)*.
 2. **Prenesi to mapo:** na vrhu GitHub strani klikni zeleni gumb **`Code` → `Download ZIP`** in razpakiraj mapo kamorkoli (npr. Namizje, iCloud ali OneDrive).
@@ -22,6 +26,10 @@ začni
 - **👤 Tvoja 2-minutna naloga** (kaj konkretno klikneš, shraniš v mapo ali odgovoriš).
 
 ---
+
+## Kako deluje od A do Ž
+
+![Kako deluje Diploma OS — od praznega lista do zagovora](./assets/how-it-works-a2z.jpg)
 
 ## Zakaj to deluje (in zakaj navaden ChatGPT v brskalniku pogrne)
 
@@ -49,6 +57,8 @@ začni
 ---
 
 ## Kam gre katera datoteka? (Samo 7 oštevilčenih map)
+
+![Kam gre katera datoteka — preprost vodič po mapah](./assets/folder-drop-guide.png)
 
 Mape `_sistem/` se ti sploh ni treba dotikati — upravlja jo AI sam.
 

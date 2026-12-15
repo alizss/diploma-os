@@ -1,5 +1,7 @@
 # 🛠️ Nastavitev (Plug & Play — brez kompliciranja)
 
+![Začni v 5 minutah brez programiranja](./assets/quickstart-4-steps.jpg)
+
 Za pisanje naloge z **Diploma OS** potrebuješ samo **3 osnovna orodja** (večino že imaš ali so brezplačna).
 
 ---
