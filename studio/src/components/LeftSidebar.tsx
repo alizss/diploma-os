@@ -19,9 +19,11 @@ interface LeftSidebarProps {
   chapters: ChapterSummary[];
   chaptersFull: ChapterFull[];
   activeFile: string | null;
+  activePreviewKey: string | null;
   folders: FolderInfo[];
   onSelectChapter: (file: string) => void;
   onJumpToOutline: (file: string, heading?: string) => void;
+  onPreviewFile: (folder: FolderInfo, file: { name: string; ext: string; size: number }) => void;
   onCreateChapter: () => void;
   onOpenProjectSetup: () => void;
   onUploadFiles: (folderId: string, files: FileList | File[]) => Promise<void>;
@@ -247,22 +249,41 @@ export function LeftSidebar(props: LeftSidebarProps) {
                           {desc}
                         </div>
                       ) : (
-                        folder.files.map((f) => (
-                          <div key={f.name} className="drop-file-row">
-                            <FileText size={13} strokeWidth={1.6} style={{ flex: 'none', color: 'var(--ink-muted)' }} />
-                            <span className="drop-file-name" title={f.name}>
-                              {f.name}
-                            </span>
-                            <button
-                              className="icon-btn"
-                              style={{ width: 22, height: 22 }}
-                              onClick={() => props.onDeleteFile(folder.id, f.name)}
-                              aria-label={`Remove ${f.name}`}
+                        folder.files.map((f) => {
+                          const key = `${folder.id}/${f.name}`;
+                          const isViewing = props.activePreviewKey === key;
+                          return (
+                            <div
+                              key={f.name}
+                              className={`drop-file-row ${isViewing ? 'is-viewing' : ''}`}
+                              onClick={() => props.onPreviewFile(folder, f)}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  props.onPreviewFile(folder, f);
+                                }
+                              }}
                             >
-                              <Trash2 size={12} strokeWidth={1.6} />
-                            </button>
-                          </div>
-                        ))
+                              <FileText size={13} strokeWidth={1.6} style={{ flex: 'none', color: isViewing ? 'var(--accent-ink)' : 'var(--ink-muted)' }} />
+                              <span className="drop-file-name" title={f.name}>
+                                {f.name}
+                              </span>
+                              <button
+                                className="icon-btn"
+                                style={{ width: 22, height: 22 }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  props.onDeleteFile(folder.id, f.name);
+                                }}
+                                aria-label={`Remove ${f.name}`}
+                              >
+                                <Trash2 size={12} strokeWidth={1.6} />
+                              </button>
+                            </div>
+                          );
+                        })
                       )}
 
                       <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>

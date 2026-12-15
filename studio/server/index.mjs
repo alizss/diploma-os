@@ -4,6 +4,7 @@ import { watch } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  FOLDERS,
   addMentorFeedback,
   addSource,
   createChapter,
@@ -23,6 +24,7 @@ import {
   restoreSnapshotChapter,
   revealInOS,
   safeResolve,
+  sanitizeFilename,
   saveChapter,
   seedDefaultChapters,
   toggleMentorTicket,
@@ -48,6 +50,12 @@ const MIME = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/plain; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.woff2': 'font/woff2',
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -234,6 +242,37 @@ async function handleApi(req, res, url) {
       const fileName = url.searchParams.get('name') || '';
       lastSelfWriteTs = Date.now();
       return sendJson(res, 200, await deleteFolderFile(ROOT_DIR, folderId, fileName));
+    }
+
+    if ((method === 'GET' || method === 'HEAD') && pathname === '/api/files/raw') {
+      const folderId = url.searchParams.get('folder') || '';
+      const fileName = url.searchParams.get('name') || '';
+      const download = url.searchParams.get('download') === '1';
+      const folder = FOLDERS.find((f) => f.id === folderId);
+      if (!folder) return sendJson(res, 404, { error: 'Unknown folder' });
+      const clean = sanitizeFilename(fileName);
+      const fullPath = safeResolve(ROOT_DIR, folder.dir, clean);
+      const buf = await fs.readFile(fullPath);
+      const ext = path.extname(clean).toLowerCase();
+      res.writeHead(200, {
+        'Content-Type': MIME[ext] || 'application/octet-stream',
+        'Content-Disposition': `${download ? 'attachment' : 'inline'}; filename="${encodeURIComponent(clean)}"`,
+        'Content-Length': buf.length,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'no-cache',
+      });
+      res.end(method === 'HEAD' ? undefined : buf);
+      return;
+    }
+
+    if (method === 'POST' && pathname === '/api/files/open') {
+      const body = await readJsonBody(req);
+      const folder = FOLDERS.find((f) => f.id === body.folderId);
+      if (!folder) return sendJson(res, 404, { error: 'Unknown folder' });
+      const clean = sanitizeFilename(body.fileName || '');
+      const fullPath = safeResolve(ROOT_DIR, folder.dir, clean);
+      await revealInOS(fullPath);
+      return sendJson(res, 200, { ok: true });
     }
 
     if (method === 'POST' && pathname === '/api/files/reveal') {

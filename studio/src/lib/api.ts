@@ -113,6 +113,13 @@ export const api = {
       body: JSON.stringify({ dir }),
     }),
 
+  openFileExternal: (folderId: string, fileName: string) =>
+    request<{ ok: boolean }>('/api/files/open', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folderId, fileName }),
+    }),
+
   createSnapshot: (label?: string, note?: string) =>
     request<SnapshotRecord>('/api/snapshots', {
       method: 'POST',

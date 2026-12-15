@@ -3,6 +3,7 @@ import { TopBar } from './components/TopBar';
 import { LeftSidebar } from './components/LeftSidebar';
 import { DocumentEditor } from './components/DocumentEditor';
 import { WordPreview } from './components/WordPreview';
+import { FileViewer, type ActivePreviewFile } from './components/FileViewer';
 import { RightInspector } from './components/RightInspector';
 import { CommandPalette, ExportModal, ProjectModal, SettingsModal } from './components/Modals';
 import { api } from './lib/api';
@@ -48,7 +49,7 @@ export function App() {
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved'>('saved');
 
   const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(() => !new URLSearchParams(window.location.search).get('preview'));
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('copilot');
   const [mode, setMode] = useState<'write' | 'word' | 'compare'>(() => {
     const p = new URLSearchParams(window.location.search).get('mode');
@@ -56,6 +57,23 @@ export function App() {
   });
   const [chaptersFull, setChaptersFull] = useState<ChapterFull[]>(boot?.chaptersFull || []);
   const [wordScrollTarget, setWordScrollTarget] = useState<{ file: string; heading?: string; seq: number } | null>(null);
+  const [previewFile, setPreviewFile] = useState<ActivePreviewFile | null>(() => {
+    const p = new URLSearchParams(window.location.search).get('preview');
+    if (!p || !boot) return null;
+    const [folderId, ...rest] = p.split('/');
+    const name = rest.join('/');
+    const folder = boot.folders.find((f) => f.id === folderId);
+    const file = folder?.files.find((f) => f.name === name);
+    if (!folder || !file) return null;
+    return {
+      folderId: folder.id,
+      folderLabel: folder.labelSl,
+      name: file.name,
+      ext: file.ext,
+      size: file.size,
+    };
+  });
+  const [previewExpanded, setPreviewExpanded] = useState(false);
   const [compareSnapshotId, setCompareSnapshotId] = useState<string | null>(null);
   const [compareSnapshotContent, setCompareSnapshotContent] = useState<string>('');
   const [externalUpdatePending, setExternalUpdatePending] = useState(false);
@@ -319,8 +337,10 @@ export function App() {
             chapters={workspace.chapters}
             chaptersFull={chaptersFull}
             activeFile={activeFile}
+            activePreviewKey={previewFile ? `${previewFile.folderId}/${previewFile.name}` : null}
             folders={workspace.folders}
             onSelectChapter={(file) => {
+              if (previewExpanded) setPreviewExpanded(false);
               if (mode === 'word') {
                 setActiveFile(file);
                 setWordScrollTarget({ file, seq: Date.now() });
@@ -330,6 +350,7 @@ export function App() {
               }
             }}
             onJumpToOutline={(file, heading) => {
+              if (previewExpanded) setPreviewExpanded(false);
               setActiveFile(file);
               if (mode === 'word') {
                 setWordScrollTarget({ file, heading, seq: Date.now() });
@@ -337,6 +358,17 @@ export function App() {
                 setMode('write');
                 selectChapter(file);
               }
+            }}
+            onPreviewFile={(folder, file) => {
+              setPreviewFile({
+                folderId: folder.id,
+                folderLabel: lang === 'en' ? folder.labelEn : folder.labelSl,
+                name: file.name,
+                ext: file.ext,
+                size: file.size,
+              });
+              // Auto-collapse right inspector on tighter screens so split view stays spacious
+              if (window.innerWidth < 1520) setRightOpen(false);
             }}
             onCreateChapter={handleCreateChapter}
             onOpenProjectSetup={() => setModal('project')}
@@ -346,46 +378,60 @@ export function App() {
           />
         )}
 
-        {mode === 'word' ? (
-          <WordPreview
+        {(!previewFile || !previewExpanded) &&
+          (mode === 'word' ? (
+            <WordPreview
+              lang={lang}
+              meta={workspace.meta}
+              chapters={chaptersFull}
+              activeFile={activeFile}
+              settings={workspace.settings}
+              scrollToTarget={wordScrollTarget}
+              onEditChapter={(file) => {
+                setMode('write');
+                selectChapter(file);
+              }}
+              onOpenExport={() => setModal('export')}
+              onUpdatePrintSettings={async (patch) => {
+                const updated = await api.updateSettings(patch);
+                setWorkspace((prev) => (prev ? { ...prev, settings: updated } : prev));
+              }}
+            />
+          ) : (
+            <DocumentEditor
+              lang={lang}
+              chapterFile={activeFile}
+              content={activeContent}
+              mode={mode}
+              paperFont={paperFont}
+              onPaperFontChange={setPaperFont}
+              externalUpdatePending={externalUpdatePending}
+              onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
+              onDismissExternal={() => setExternalUpdatePending(false)}
+              onChangeMarkdown={handleChangeMarkdown}
+              snapshots={workspace.snapshots}
+              compareSnapshotId={compareSnapshotId}
+              compareSnapshotContent={compareSnapshotContent}
+              onSelectCompareSnapshot={openCompareWithSnapshot}
+              onRestoreSnapshot={handleRestoreSnapshot}
+              onCloseCompare={() => setMode('write')}
+              onSeedDefaults={handleSeedDefaults}
+              onCreateChapter={handleCreateChapter}
+              insertSignal={insertSignal}
+              onToast={showToast}
+            />
+          ))}
+
+        {previewFile && (
+          <FileViewer
             lang={lang}
-            meta={workspace.meta}
-            chapters={chaptersFull}
-            activeFile={activeFile}
-            settings={workspace.settings}
-            scrollToTarget={wordScrollTarget}
-            onEditChapter={(file) => {
-              setMode('write');
-              selectChapter(file);
+            file={previewFile}
+            expanded={previewExpanded}
+            onToggleExpand={() => setPreviewExpanded((v) => !v)}
+            onClose={() => {
+              setPreviewFile(null);
+              setPreviewExpanded(false);
             }}
-            onOpenExport={() => setModal('export')}
-            onUpdatePrintSettings={async (patch) => {
-              const updated = await api.updateSettings(patch);
-              setWorkspace((prev) => (prev ? { ...prev, settings: updated } : prev));
-            }}
-          />
-        ) : (
-          <DocumentEditor
-            lang={lang}
-            chapterFile={activeFile}
-            content={activeContent}
-            mode={mode}
-            paperFont={paperFont}
-            onPaperFontChange={setPaperFont}
-            externalUpdatePending={externalUpdatePending}
-            onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
-            onDismissExternal={() => setExternalUpdatePending(false)}
-            onChangeMarkdown={handleChangeMarkdown}
-            snapshots={workspace.snapshots}
-            compareSnapshotId={compareSnapshotId}
-            compareSnapshotContent={compareSnapshotContent}
-            onSelectCompareSnapshot={openCompareWithSnapshot}
-            onRestoreSnapshot={handleRestoreSnapshot}
-            onCloseCompare={() => setMode('write')}
-            onSeedDefaults={handleSeedDefaults}
-            onCreateChapter={handleCreateChapter}
-            insertSignal={insertSignal}
-            onToast={showToast}
           />
         )}
 
