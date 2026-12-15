@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
+  Columns2,
   Download,
   ExternalLink,
   FileText,
-  Maximize2,
-  Minimize2,
   X,
 } from 'lucide-react';
 import type { Lang } from '../types';
@@ -22,8 +22,8 @@ export interface ActivePreviewFile {
 interface FileViewerProps {
   lang: Lang;
   file: ActivePreviewFile;
-  expanded: boolean;
-  onToggleExpand: () => void;
+  splitMode: boolean;
+  onToggleSplit: () => void;
   onClose: () => void;
 }
 
@@ -33,8 +33,9 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function FileViewer({ lang, file, expanded, onToggleExpand, onClose }: FileViewerProps) {
+export function FileViewer({ lang, file, splitMode, onToggleSplit, onClose }: FileViewerProps) {
   const s = t(lang);
+  const isEn = lang === 'en';
   const [textContent, setTextContent] = useState<string | null>(null);
 
   const ext = file.ext.toLowerCase();
@@ -75,11 +76,21 @@ export function FileViewer({ lang, file, expanded, onToggleExpand, onClose }: Fi
       : null;
 
   return (
-    <section className={`file-viewer-pane ${expanded ? 'is-expanded' : ''}`}>
+    <section className={`file-viewer-pane ${splitMode ? 'is-split' : 'is-center'}`}>
       {/* Unbroken 44px Header Bar */}
       <div className="file-viewer-header">
         <div className="file-viewer-title-group">
-          <FileText size={15} strokeWidth={1.6} style={{ color: 'var(--ink-secondary)', flex: 'none' }} />
+          {!splitMode && (
+            <button
+              className="btn btn-ghost btn-sm"
+              style={{ height: 28, padding: '0 8px' }}
+              onClick={onClose}
+            >
+              <ArrowLeft size={14} strokeWidth={1.7} />
+              <span>{isEn ? 'Back to thesis' : 'Nazaj na nalogo'}</span>
+            </button>
+          )}
+          <FileText size={14} strokeWidth={1.6} style={{ color: 'var(--ink-secondary)', flex: 'none' }} />
           <span className="file-viewer-name" title={file.name}>
             {file.name}
           </span>
@@ -87,6 +98,22 @@ export function FileViewer({ lang, file, expanded, onToggleExpand, onClose }: Fi
         </div>
 
         <div className="toolbar-group" style={{ gap: 4 }}>
+          <button
+            className={`btn btn-ghost btn-sm ${splitMode ? 'is-active' : ''}`}
+            onClick={onToggleSplit}
+            title={
+              splitMode
+                ? isEn
+                  ? 'Exit split view'
+                  : 'Zapri deljeni pogled'
+                : isEn
+                  ? 'Side-by-side with chapter'
+                  : 'Vzporedno s poglavjem'
+            }
+          >
+            <Columns2 size={14} strokeWidth={1.6} />
+            <span>{splitMode ? (isEn ? 'Single' : 'Enojno') : isEn ? 'Split' : 'Vzporedno'}</span>
+          </button>
           <button
             className="tool-btn"
             onClick={() => api.openFileExternal(file.folderId, file.name)}
@@ -97,13 +124,6 @@ export function FileViewer({ lang, file, expanded, onToggleExpand, onClose }: Fi
           <a className="tool-btn" href={downloadUrl} download={file.name} title={s.downloadFile}>
             <Download size={14} strokeWidth={1.6} />
           </a>
-          <button
-            className="tool-btn"
-            onClick={onToggleExpand}
-            title={expanded ? s.splitView : s.fullView}
-          >
-            {expanded ? <Minimize2 size={14} strokeWidth={1.6} /> : <Maximize2 size={14} strokeWidth={1.6} />}
-          </button>
           <button className="tool-btn" onClick={onClose} title={s.closeViewer}>
             <X size={15} strokeWidth={1.6} />
           </button>
@@ -115,7 +135,7 @@ export function FileViewer({ lang, file, expanded, onToggleExpand, onClose }: Fi
         {isPdf && (
           <iframe
             key={rawUrl}
-            src={`${rawUrl}#view=FitH`}
+            src={`${rawUrl}#navpanes=0&view=FitH`}
             title={file.name}
             className="pdf-frame"
           />
@@ -128,7 +148,9 @@ export function FileViewer({ lang, file, expanded, onToggleExpand, onClose }: Fi
         )}
 
         {isText && !isCsv && (
-          <pre className="text-preview-block">{textContent ?? ''}</pre>
+          <div className="text-preview-wrap">
+            <pre className="text-preview-block">{textContent ?? ''}</pre>
+          </div>
         )}
 
         {isCsv && csvRows && (

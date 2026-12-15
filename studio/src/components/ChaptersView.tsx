@@ -32,6 +32,8 @@ interface ChaptersViewProps {
   content: string;
   paperFont: PaperFont;
   externalUpdatePending: boolean;
+  hideRail?: boolean;
+  hideEditor?: boolean;
   onSelectChapter: (file: string) => void;
   onCreateChapter: () => void;
   onSeedDefaults: () => void;
@@ -106,63 +108,66 @@ export function ChaptersView(props: ChaptersViewProps) {
   const pageCount = Math.max(0.1, Math.round((wordCount / 300) * 10) / 10);
 
   return (
-    <div className="two-col-shell">
+    <div className={`two-col-shell ${props.hideEditor ? 'is-rail-only' : ''}`}>
       {/* Calm Left Chapter Rail */}
-      <aside className="chapter-rail">
-        <button className="rail-thesis-card" onClick={props.onOpenProjectSetup} title={s.editThesisInfo}>
-          <div className="rail-thesis-row">
-            <span className="rail-thesis-title">{thesisTitle}</span>
-            <Pencil size={12} strokeWidth={1.6} className="rail-thesis-edit" />
-          </div>
-          {props.meta.university && (
-            <span className="rail-thesis-sub">{props.meta.university}</span>
-          )}
-        </button>
-
-        <div className="sidebar-section-header" style={{ padding: '10px 8px 6px' }}>
-          <span className="sidebar-section-label">{s.chapters}</span>
-          <button className="btn btn-ghost btn-sm" style={{ height: 24, padding: '0 6px' }} onClick={props.onCreateChapter}>
-            <Plus size={14} strokeWidth={1.6} />
-            <span>{s.newChapter}</span>
+      {!props.hideRail && (
+        <aside className="chapter-rail">
+          <button className="rail-thesis-card" onClick={props.onOpenProjectSetup} title={s.editThesisInfo}>
+            <div className="rail-thesis-row">
+              <span className="rail-thesis-title">{thesisTitle}</span>
+              <Pencil size={12} strokeWidth={1.6} className="rail-thesis-edit" />
+            </div>
+            {props.meta.university && (
+              <span className="rail-thesis-sub">{props.meta.university}</span>
+            )}
           </button>
-        </div>
 
-        {props.chapters.length === 0 ? (
-          <div style={{ padding: '8px 10px' }}>
-            <p className="panel-muted" style={{ fontSize: 12, margin: 0, lineHeight: 1.5 }}>
-              {isEn
-                ? 'Your chapters will appear here live as your AI creates them.'
-                : 'Poglavja se bodo v živo pojavila tukaj, ko jih ustvari AI.'}
-            </p>
+          <div className="sidebar-section-header" style={{ padding: '10px 8px 6px' }}>
+            <span className="sidebar-section-label">{s.chapters}</span>
+            <button className="btn btn-ghost btn-sm" style={{ height: 24, padding: '0 6px' }} onClick={props.onCreateChapter}>
+              <Plus size={14} strokeWidth={1.6} />
+              <span>{s.newChapter}</span>
+            </button>
           </div>
-        ) : (
-          <div className="chapter-list">
-            {props.chapters.map((ch) => {
-              const active = ch.file === props.activeFile;
-              const dotClass =
-                ch.status === '[★]' || ch.status === '[✓]'
-                  ? 'is-done'
-                  : ch.words > 120
-                    ? 'is-active'
-                    : '';
-              return (
-                <button
-                  key={ch.file}
-                  className={`nav-row ${active ? 'is-active' : ''}`}
-                  onClick={() => props.onSelectChapter(ch.file)}
-                >
-                  <span className={`status-dot ${dotClass}`} />
-                  <span className="nav-row-title">{ch.title}</span>
-                  <span className="nav-row-meta mono-num">{ch.words}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </aside>
+
+          {props.chapters.length === 0 ? (
+            <div style={{ padding: '8px 10px' }}>
+              <p className="panel-muted" style={{ fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+                {isEn
+                  ? 'Your chapters will appear here live as your AI creates them.'
+                  : 'Poglavja se bodo v živo pojavila tukaj, ko jih ustvari AI.'}
+              </p>
+            </div>
+          ) : (
+            <div className="chapter-list">
+              {props.chapters.map((ch) => {
+                const active = !props.hideEditor && ch.file === props.activeFile;
+                const dotClass =
+                  ch.status === '[★]' || ch.status === '[✓]'
+                    ? 'is-done'
+                    : ch.words > 120
+                      ? 'is-active'
+                      : '';
+                return (
+                  <button
+                    key={ch.file}
+                    className={`nav-row ${active ? 'is-active' : ''}`}
+                    onClick={() => props.onSelectChapter(ch.file)}
+                  >
+                    <span className={`status-dot ${dotClass}`} />
+                    <span className="nav-row-title">{ch.title}</span>
+                    <span className="nav-row-meta mono-num">{ch.words}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </aside>
+      )}
 
       {/* Main Clean Document Pane — Zero Formatting Toolbar Clutter */}
-      <main className="editor-pane">
+      {!props.hideEditor && (
+        <main className="editor-pane">
         {props.chapters.length === 0 ? (
           <div className="empty-canvas">
             <div className="empty-icon-box">
@@ -257,7 +262,8 @@ export function ChaptersView(props: ChaptersViewProps) {
             </div>
           </>
         )}
-      </main>
+        </main>
+      )}
     </div>
   );
 }

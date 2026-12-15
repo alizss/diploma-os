@@ -75,7 +75,7 @@ export function App() {
   );
 
   const [previewFile, setPreviewFile] = useState<ActivePreviewFile | null>(null);
-  const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [previewSplit, setPreviewSplit] = useState(false);
 
   const [checks, setChecks] = useState<ChecksResult | null>(null);
   const [checksLoading, setChecksLoading] = useState(false);
@@ -323,7 +323,7 @@ export function App() {
     await api.deleteFile(folderId, fileName);
     if (previewFile && previewFile.folderId === folderId && previewFile.name === fileName) {
       setPreviewFile(null);
-      setPreviewExpanded(false);
+      setPreviewSplit(false);
     }
     await refreshWorkspace(false);
   };
@@ -412,68 +412,70 @@ export function App() {
       />
 
       <div className="workspace-body">
-        {(!previewFile || !previewExpanded) && (
-          <>
-            {activeTab === 'chapters' && (
-              <ChaptersView
-                lang={lang}
-                meta={workspace.meta}
-                chapters={workspace.chapters}
-                activeFile={activeFile}
-                content={activeContent}
-                paperFont={paperFont}
-                externalUpdatePending={externalUpdatePending}
-                onSelectChapter={(file) => selectChapter(file)}
-                onCreateChapter={handleCreateChapter}
-                onSeedDefaults={handleSeedDefaults}
-                onCopyStartPrompt={handleCopyStartPrompt}
-                onChangeMarkdown={handleChangeMarkdown}
-                onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
-                onDismissExternal={() => setExternalUpdatePending(false)}
-                onQuickSnapshot={() => handleCreateSnapshot()}
-                onOpenExport={() => setModal('export')}
-                onOpenChecks={handleOpenChecksModal}
-                onOpenProjectSetup={() => setModal('project')}
-                onToast={showToast}
-              />
-            )}
+        {activeTab === 'chapters' && (
+          <ChaptersView
+            lang={lang}
+            meta={workspace.meta}
+            chapters={workspace.chapters}
+            activeFile={activeFile}
+            content={activeContent}
+            paperFont={paperFont}
+            externalUpdatePending={externalUpdatePending}
+            hideRail={Boolean(previewFile && previewSplit)}
+            hideEditor={Boolean(previewFile && !previewSplit)}
+            onSelectChapter={(file) => {
+              setPreviewFile(null);
+              setPreviewSplit(false);
+              selectChapter(file);
+            }}
+            onCreateChapter={handleCreateChapter}
+            onSeedDefaults={handleSeedDefaults}
+            onCopyStartPrompt={handleCopyStartPrompt}
+            onChangeMarkdown={handleChangeMarkdown}
+            onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
+            onDismissExternal={() => setExternalUpdatePending(false)}
+            onQuickSnapshot={() => handleCreateSnapshot()}
+            onOpenExport={() => setModal('export')}
+            onOpenChecks={handleOpenChecksModal}
+            onOpenProjectSetup={() => setModal('project')}
+            onToast={showToast}
+          />
+        )}
 
-            {activeTab === 'revisions' && (
-              <RevisionsView
-                lang={lang}
-                chapters={workspace.chapters}
-                snapshots={workspace.snapshots}
-                tickets={workspace.tickets}
-                onAddMentorFeedback={async (text) => {
-                  const res = await api.addMentorFeedback(text);
-                  setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
-                }}
-                onToggleTicket={async (id) => {
-                  const res = await api.toggleMentorTicket(id);
-                  setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
-                }}
-                onCreateSnapshot={handleCreateSnapshot}
-                onRestoreChapter={handleRestoreChapter}
-                onToast={showToast}
-              />
-            )}
-          </>
+        {activeTab === 'revisions' && !previewFile && (
+          <RevisionsView
+            lang={lang}
+            chapters={workspace.chapters}
+            snapshots={workspace.snapshots}
+            tickets={workspace.tickets}
+            onAddMentorFeedback={async (text) => {
+              const res = await api.addMentorFeedback(text);
+              setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
+            }}
+            onToggleTicket={async (id) => {
+              const res = await api.toggleMentorTicket(id);
+              setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
+            }}
+            onCreateSnapshot={handleCreateSnapshot}
+            onRestoreChapter={handleRestoreChapter}
+            onToast={showToast}
+          />
         )}
 
         {previewFile && (
           <FileViewer
             lang={lang}
             file={previewFile}
-            expanded={previewExpanded}
-            onToggleExpand={() => setPreviewExpanded((v) => !v)}
+            splitMode={previewSplit}
+            onToggleSplit={() => setPreviewSplit((v) => !v)}
             onClose={() => {
               setPreviewFile(null);
-              setPreviewExpanded(false);
+              setPreviewSplit(false);
             }}
           />
         )}
 
-        {activeTab === 'chapters' && showFilesPane && (
+        {activeTab === 'chapters' && showFilesPane && !(previewFile && previewSplit) && (
           <FilesSidebar
             lang={lang}
             folders={workspace.folders}

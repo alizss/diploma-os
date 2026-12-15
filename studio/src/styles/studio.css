@@ -1528,24 +1528,34 @@ select:focus-visible {
   color: #555555;
 }
 
-/* --- Built-in PDF & File Viewer (Split or Fullscreen) --- */
+/* --- Built-in PDF & File Viewer (Center Tab or Clean 50/50 Split) --- */
 .file-viewer-pane {
-  width: 46%;
-  min-width: 360px;
-  max-width: 680px;
-  flex: none;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: var(--bg-canvas);
-  border-left: 1px solid var(--border);
   overflow: hidden;
 }
 
-.file-viewer-pane.is-expanded {
+.file-viewer-pane.is-split {
+  border-left: 1px solid var(--border);
+}
+
+.two-col-shell.is-rail-only {
+  flex: none;
   width: auto;
-  max-width: none;
-  flex: 1 1 0;
-  border-left: none;
+}
+
+.text-preview-wrap {
+  width: 100%;
+  max-width: 780px;
+  margin: 24px auto;
+  padding: 28px 32px;
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sheet);
 }
 
 .file-viewer-header {
@@ -1619,10 +1629,9 @@ select:focus-visible {
 
 .text-preview-block {
   margin: 0;
-  padding: 24px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.65;
   color: var(--ink-primary);
   white-space: pre-wrap;
   word-break: break-word;
@@ -1916,11 +1925,11 @@ select:focus-visible {
 }
 
 .chapter-rail {
-  width: 248px;
+  width: 224px;
   flex: none;
   background: var(--bg-sidebar);
   border-right: 1px solid var(--border);
-  padding: 12px;
+  padding: 10px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -2827,7 +2836,7 @@ select:focus-visible {
 
 /* --- Right Finder / IDE-Style Files Sidebar --- */
 .files-pane {
-  width: 268px;
+  width: 252px;
   flex: none;
   border-left: 1px solid var(--border);
   background: var(--bg-sidebar);
