@@ -270,6 +270,7 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
   transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
 }
 
@@ -1235,4 +1236,296 @@ select:focus-visible {
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
+}
+
+/* --- Live Word View (True A4 Print Layout) --- */
+.word-select {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  width: 132px;
+}
+
+.word-ribbon {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.word-desk {
+  background: var(--bg-canvas);
+  padding: 28px 24px 96px;
+}
+
+.word-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+/* Always crisp white archival A4 paper, even over dark workspace */
+.a4-page {
+  width: 794px;
+  max-width: 100%;
+  min-height: 1123px;
+  background: #ffffff;
+  color: #111111;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 12px 32px rgba(0, 0, 0, 0.12);
+  padding: 72px 84px 76px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.a4-title-page {
+  justify-content: space-between;
+  text-align: center;
+  padding: 96px 84px 84px;
+}
+
+.a4-uni {
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #111111;
+}
+
+.a4-program {
+  margin-top: 8px;
+  font-size: 11.5pt;
+  color: #444444;
+}
+
+.a4-title-center {
+  margin: auto 0;
+  padding: 40px 16px;
+}
+
+.a4-main-title {
+  font-size: 20pt;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111111;
+}
+
+.a4-thesis-kind {
+  margin-top: 16px;
+  font-size: 12pt;
+  color: #444444;
+}
+
+.a4-title-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.a4-meta-left {
+  text-align: left;
+  font-size: 11.5pt;
+  line-height: 1.7;
+  color: #222222;
+}
+
+.a4-year {
+  font-size: 12pt;
+  color: #222222;
+}
+
+.a4-running-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: #76767a;
+  padding-bottom: 10px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e5e5ea;
+}
+
+.a4-edit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f5f5f7;
+  border: 1px solid #d8d8de;
+  color: #1d1d1f;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.65;
+  transition: opacity var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.a4-page:hover .a4-edit-chip {
+  opacity: 1;
+}
+
+.a4-edit-chip:hover {
+  background: #eaeaef;
+}
+
+.a4-body {
+  flex: 1 1 auto;
+  text-align: justify;
+  color: #111111;
+}
+
+.a4-body h1,
+.a4-toc-heading {
+  font-size: 16pt;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  margin: 0 0 14pt;
+  color: #111111;
+}
+
+.a4-body h2 {
+  font-size: 13.5pt;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  margin: 18pt 0 8pt;
+  color: #111111;
+}
+
+.a4-body h3 {
+  font-size: 12pt;
+  font-weight: 700;
+  text-align: left;
+  margin: 14pt 0 6pt;
+  color: #111111;
+}
+
+.a4-body p {
+  margin: 0 0 10pt;
+}
+
+.a4-body ul,
+.a4-body ol {
+  margin: 0 0 10pt;
+  padding-left: 22pt;
+}
+
+.a4-body blockquote {
+  margin: 10pt 0 12pt 18pt;
+  padding-left: 10pt;
+  border-left: 2px solid #c7c7cc;
+  color: #333333;
+  font-style: italic;
+}
+
+.a4-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12pt 0 16pt;
+  font-size: 10.5pt;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.a4-body th,
+.a4-body td {
+  padding: 6pt 8pt;
+  border-top: 1px solid #999999;
+  border-bottom: 1px solid #999999;
+}
+
+.a4-body th {
+  font-weight: 700;
+  background: #f5f5f7;
+}
+
+.a4-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.a4-toc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.a4-toc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 2px 4px;
+  border-radius: 4px;
+  text-align: left;
+  color: #111111;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.a4-toc-row:hover {
+  background: #f2f2f7;
+}
+
+.a4-toc-row.is-h1 {
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.a4-toc-row.is-h2 {
+  padding-left: 20px;
+  font-weight: 400;
+  color: #333333;
+}
+
+.a4-toc-dots {
+  flex: 1 1 auto;
+  border-bottom: 1px dotted #aaaaaa;
+  min-width: 24px;
+}
+
+.a4-toc-page {
+  font-size: 10.5pt;
+  color: #333333;
+}
+
+.a4-footer {
+  margin-top: 32px;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 10.5pt;
+  color: #555555;
+}
+
+@media print {
+  .topbar,
+  .sidebar-left,
+  .sidebar-right,
+  .word-ribbon,
+  .a4-edit-chip {
+    display: none !important;
+  }
+
+  .app-shell,
+  .workspace-body,
+  .editor-pane,
+  .word-desk {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .a4-page {
+    width: 100% !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    page-break-after: always;
+  }
 }

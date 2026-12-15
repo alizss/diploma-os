@@ -1,5 +1,6 @@
 import type {
   ChapterDetail,
+  ChapterFull,
   ChapterSummary,
   ChecksResult,
   FolderInfo,
@@ -38,6 +39,8 @@ export const api = {
     if (file) chapterCache.delete(file);
     else chapterCache.clear();
   },
+
+  getAllChaptersFull: () => request<{ chapters: ChapterFull[] }>('/api/chapters/all'),
 
   getChapter: async (file: string, bypassCache = false): Promise<ChapterDetail> => {
     if (!bypassCache && chapterCache.has(file)) {

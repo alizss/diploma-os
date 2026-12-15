@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TopBar } from './components/TopBar';
 import { LeftSidebar } from './components/LeftSidebar';
 import { DocumentEditor } from './components/DocumentEditor';
+import { WordPreview } from './components/WordPreview';
 import { RightInspector } from './components/RightInspector';
 import { CommandPalette, ExportModal, ProjectModal, SettingsModal } from './components/Modals';
 import { api } from './lib/api';
 import { countWordsFromText } from './lib/markdown';
 import type {
+  ChapterFull,
   ChecksResult,
   InspectorTab,
   Lang,
@@ -48,7 +50,12 @@ export function App() {
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('copilot');
-  const [mode, setMode] = useState<'write' | 'compare'>('write');
+  const [mode, setMode] = useState<'write' | 'word' | 'compare'>(() => {
+    const p = new URLSearchParams(window.location.search).get('mode');
+    return p === 'word' ? 'word' : 'write';
+  });
+  const [chaptersFull, setChaptersFull] = useState<ChapterFull[]>(boot?.chaptersFull || []);
+  const [wordScrollTarget, setWordScrollTarget] = useState<{ file: string; heading?: string; seq: number } | null>(null);
   const [compareSnapshotId, setCompareSnapshotId] = useState<string | null>(null);
   const [compareSnapshotContent, setCompareSnapshotContent] = useState<string>('');
   const [externalUpdatePending, setExternalUpdatePending] = useState(false);
@@ -107,12 +114,18 @@ export function App() {
     return data;
   }, [selectChapter]);
 
+  const refreshChaptersFull = useCallback(async () => {
+    const res = await api.getAllChaptersFull();
+    setChaptersFull(res.chapters);
+  }, []);
+
   // Initial load (skip redundant fetch when hydrated synchronously by server)
   useEffect(() => {
     if (!boot) {
       refreshWorkspace(true);
     }
-  }, [boot, refreshWorkspace]);
+    refreshChaptersFull();
+  }, [boot, refreshWorkspace, refreshChaptersFull]);
 
   // Live SSE sync with external AI agents (Cursor / Antigravity / Claude Code / Codex)
   useEffect(() => {
@@ -177,6 +190,7 @@ export function App() {
       try {
         await api.saveChapter(file, nextMd);
         setSaveState('saved');
+        refreshChaptersFull();
       } catch {
         setSaveState('unsaved');
       }
@@ -201,6 +215,7 @@ export function App() {
   const handleSeedDefaults = async () => {
     const res = await api.seedDefaultChapters(lang);
     await refreshWorkspace(false);
+    await refreshChaptersFull();
     const startChapter = res.chapters.find((c) => c.file.startsWith('03_')) || res.chapters[0];
     if (startChapter) await selectChapter(startChapter.file);
     showToast(lang === 'en' ? 'Created 8 academic chapters' : 'Ustvarjenih 8 poglavij');
@@ -282,6 +297,9 @@ export function App() {
         onModeChange={async (m) => {
           if (m === 'compare' && workspace.snapshots.length > 0) {
             await openCompareWithSnapshot(compareSnapshotId || workspace.snapshots[0].id);
+          } else if (m === 'word') {
+            await refreshChaptersFull();
+            setMode('word');
           } else {
             setMode('write');
           }
@@ -299,11 +317,26 @@ export function App() {
             lang={lang}
             meta={workspace.meta}
             chapters={workspace.chapters}
+            chaptersFull={chaptersFull}
             activeFile={activeFile}
             folders={workspace.folders}
             onSelectChapter={(file) => {
-              setMode('write');
-              selectChapter(file);
+              if (mode === 'word') {
+                setActiveFile(file);
+                setWordScrollTarget({ file, seq: Date.now() });
+              } else {
+                setMode('write');
+                selectChapter(file);
+              }
+            }}
+            onJumpToOutline={(file, heading) => {
+              setActiveFile(file);
+              if (mode === 'word') {
+                setWordScrollTarget({ file, heading, seq: Date.now() });
+              } else {
+                setMode('write');
+                selectChapter(file);
+              }
             }}
             onCreateChapter={handleCreateChapter}
             onOpenProjectSetup={() => setModal('project')}
@@ -313,28 +346,48 @@ export function App() {
           />
         )}
 
-        <DocumentEditor
-          lang={lang}
-          chapterFile={activeFile}
-          content={activeContent}
-          mode={mode}
-          paperFont={paperFont}
-          onPaperFontChange={setPaperFont}
-          externalUpdatePending={externalUpdatePending}
-          onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
-          onDismissExternal={() => setExternalUpdatePending(false)}
-          onChangeMarkdown={handleChangeMarkdown}
-          snapshots={workspace.snapshots}
-          compareSnapshotId={compareSnapshotId}
-          compareSnapshotContent={compareSnapshotContent}
-          onSelectCompareSnapshot={openCompareWithSnapshot}
-          onRestoreSnapshot={handleRestoreSnapshot}
-          onCloseCompare={() => setMode('write')}
-          onSeedDefaults={handleSeedDefaults}
-          onCreateChapter={handleCreateChapter}
-          insertSignal={insertSignal}
-          onToast={showToast}
-        />
+        {mode === 'word' ? (
+          <WordPreview
+            lang={lang}
+            meta={workspace.meta}
+            chapters={chaptersFull}
+            activeFile={activeFile}
+            settings={workspace.settings}
+            scrollToTarget={wordScrollTarget}
+            onEditChapter={(file) => {
+              setMode('write');
+              selectChapter(file);
+            }}
+            onOpenExport={() => setModal('export')}
+            onUpdatePrintSettings={async (patch) => {
+              const updated = await api.updateSettings(patch);
+              setWorkspace((prev) => (prev ? { ...prev, settings: updated } : prev));
+            }}
+          />
+        ) : (
+          <DocumentEditor
+            lang={lang}
+            chapterFile={activeFile}
+            content={activeContent}
+            mode={mode}
+            paperFont={paperFont}
+            onPaperFontChange={setPaperFont}
+            externalUpdatePending={externalUpdatePending}
+            onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
+            onDismissExternal={() => setExternalUpdatePending(false)}
+            onChangeMarkdown={handleChangeMarkdown}
+            snapshots={workspace.snapshots}
+            compareSnapshotId={compareSnapshotId}
+            compareSnapshotContent={compareSnapshotContent}
+            onSelectCompareSnapshot={openCompareWithSnapshot}
+            onRestoreSnapshot={handleRestoreSnapshot}
+            onCloseCompare={() => setMode('write')}
+            onSeedDefaults={handleSeedDefaults}
+            onCreateChapter={handleCreateChapter}
+            insertSignal={insertSignal}
+            onToast={showToast}
+          />
+        )}
 
         {rightOpen && (
           <RightInspector

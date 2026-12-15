@@ -9,6 +9,7 @@ import {
   createChapter,
   createSnapshot,
   deleteFolderFile,
+  getAllChaptersWithContent,
   getChapter,
   getSnapshotChapter,
   listChapters,
@@ -125,9 +126,10 @@ async function readRawBody(req) {
 }
 
 async function buildWorkspacePayload() {
-  const [context, chapters, folders, snapshots, mentor, sources, settings] = await Promise.all([
+  const [context, chapters, chaptersFull, folders, snapshots, mentor, sources, settings] = await Promise.all([
     readContext(ROOT_DIR),
     listChapters(ROOT_DIR),
+    getAllChaptersWithContent(ROOT_DIR),
     listDropFolders(ROOT_DIR),
     listSnapshots(ROOT_DIR),
     listMentorTickets(ROOT_DIR),
@@ -141,6 +143,7 @@ async function buildWorkspacePayload() {
     platform: process.platform,
     meta: context.meta,
     chapters,
+    chaptersFull,
     folders,
     snapshots,
     tickets: mentor.tickets,
@@ -184,6 +187,10 @@ async function handleApi(req, res, url) {
     // Chapters
     if (method === 'GET' && pathname === '/api/chapters') {
       return sendJson(res, 200, { chapters: await listChapters(ROOT_DIR) });
+    }
+
+    if (method === 'GET' && pathname === '/api/chapters/all') {
+      return sendJson(res, 200, { chapters: await getAllChaptersWithContent(ROOT_DIR) });
     }
 
     if (method === 'POST' && pathname === '/api/chapters') {

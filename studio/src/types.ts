@@ -29,6 +29,16 @@ export interface ChapterSummary {
   size: number;
 }
 
+export interface ChapterHeading {
+  level: number;
+  text: string;
+}
+
+export interface ChapterFull extends ChapterSummary {
+  content: string;
+  headings: ChapterHeading[];
+}
+
 export interface ChapterDetail {
   file: string;
   title: string;
@@ -115,6 +125,7 @@ export interface WorkspaceData {
   platform: string;
   meta: ProjectMeta;
   chapters: ChapterSummary[];
+  chaptersFull?: ChapterFull[];
   folders: FolderInfo[];
   snapshots: SnapshotRecord[];
   tickets: MentorTicket[];

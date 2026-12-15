@@ -110,6 +110,27 @@ export async function listChapters(rootDir) {
   return chapters;
 }
 
+export async function getAllChaptersWithContent(rootDir) {
+  const summaries = await listChapters(rootDir);
+  const full = await Promise.all(
+    summaries.map(async (ch) => {
+      const content = await fs.readFile(safeResolve(rootDir, '04_Poglavja', ch.file), 'utf8');
+      const headings = [];
+      for (const line of content.split('\n')) {
+        const m = line.match(/^(#{1,3})\s+(.+)$/);
+        if (m) {
+          headings.push({
+            level: m[1].length,
+            text: m[2].replace(/[*_`]/g, '').trim(),
+          });
+        }
+      }
+      return { ...ch, content, headings };
+    })
+  );
+  return full;
+}
+
 export async function getChapter(rootDir, file) {
   const clean = sanitizeFilename(file);
   if (!clean.toLowerCase().endsWith('.md')) throw new Error('Invalid chapter filename');

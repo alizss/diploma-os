@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Download,
+  FileText,
   GitCompare,
   History,
   Moon,
@@ -26,8 +27,8 @@ interface TopBarProps {
   chapterTitle: string;
   saveState: 'saved' | 'saving' | 'unsaved';
   wordCount: number;
-  mode: 'write' | 'compare';
-  onModeChange: (m: 'write' | 'compare') => void;
+  mode: 'write' | 'word' | 'compare';
+  onModeChange: (m: 'write' | 'word' | 'compare') => void;
   hasSnapshots: boolean;
   onQuickSnapshot: () => void;
   onOpenExport: () => void;
@@ -80,6 +81,15 @@ export function TopBar(props: TopBarProps) {
           >
             <PenLine size={14} strokeWidth={1.6} />
             <span>{s.write}</span>
+          </button>
+          <button
+            className={`segmented-btn ${props.mode === 'word' ? 'is-active' : ''}`}
+            onClick={() => props.onModeChange('word')}
+            role="tab"
+            aria-selected={props.mode === 'word'}
+          >
+            <FileText size={14} strokeWidth={1.6} />
+            <span>{s.wordView}</span>
           </button>
           <button
             className={`segmented-btn ${props.mode === 'compare' ? 'is-active' : ''}`}
