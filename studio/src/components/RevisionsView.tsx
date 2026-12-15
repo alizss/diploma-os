@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { diffWords } from 'diff';
+import { diffArrays, diffWords } from 'diff';
 import { Check, CheckCircle2, ChevronDown, Copy, RotateCcw, Search } from 'lucide-react';
 import type { ChapterSummary, Lang, MentorTicket, SnapshotRecord } from '../types';
 import { t } from '../lib/i18n';
@@ -21,6 +21,7 @@ interface ChangedBlock {
   kind: 'replace' | 'add' | 'remove';
   oldText: string;
   newText: string;
+  anchorBefore?: string;
 }
 
 interface ChapterDiffGroup {
@@ -45,25 +46,92 @@ function stripMdForSearch(md: string): string {
     .trim();
 }
 
+function tailSearchPhrase(md: string): string {
+  const clean = stripMdForSearch(md);
+  const words = clean.split(' ').filter(Boolean);
+  return words.slice(-7).join(' ');
+}
+
+/**
+ * Real LCS paragraph diff (diffArrays) so inserting a paragraph in the middle
+ * never shifts subsequent paragraphs — and automatically provides the exact
+ * preceding anchor sentence for Cmd+F in Word!
+ */
 function computeChangedBlocks(oldMd: string, newMd: string): ChangedBlock[] {
   const oldParas = splitParagraphs(oldMd);
   const newParas = splitParagraphs(newMd);
-  const maxLen = Math.max(oldParas.length, newParas.length);
+  const parts = diffArrays(oldParas, newParas);
   const blocks: ChangedBlock[] = [];
+  let lastUnchanged = '';
+  let idx = 0;
 
-  for (let i = 0; i < maxLen; i++) {
-    const o = oldParas[i] || '';
-    const n = newParas[i] || '';
-    if (o !== n) {
-      const kind: ChangedBlock['kind'] = o && n ? 'replace' : n ? 'add' : 'remove';
-      blocks.push({
-        key: `b-${i}-${(n || o).slice(0, 24)}`,
-        kind,
-        oldText: o,
-        newText: n,
-      });
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (!part.added && !part.removed) {
+      if (part.value.length > 0) {
+        lastUnchanged = part.value[part.value.length - 1];
+      }
+      continue;
+    }
+
+    if (part.removed && parts[i + 1]?.added) {
+      const removed = part.value;
+      const added = parts[i + 1].value;
+      const pairCount = Math.min(removed.length, added.length);
+      for (let k = 0; k < pairCount; k++) {
+        blocks.push({
+          key: `rep-${idx++}-${added[k].slice(0, 24)}`,
+          kind: 'replace',
+          oldText: removed[k],
+          newText: added[k],
+        });
+      }
+      for (let k = pairCount; k < removed.length; k++) {
+        blocks.push({
+          key: `rem-${idx++}-${removed[k].slice(0, 24)}`,
+          kind: 'remove',
+          oldText: removed[k],
+          newText: '',
+        });
+      }
+      for (let k = pairCount; k < added.length; k++) {
+        blocks.push({
+          key: `add-${idx++}-${added[k].slice(0, 24)}`,
+          kind: 'add',
+          oldText: '',
+          newText: added[k],
+          anchorBefore: added[pairCount - 1] || lastUnchanged,
+        });
+      }
+      i++; // consumed paired added block
+      continue;
+    }
+
+    if (part.added) {
+      for (const p of part.value) {
+        blocks.push({
+          key: `add-${idx++}-${p.slice(0, 24)}`,
+          kind: 'add',
+          oldText: '',
+          newText: p,
+          anchorBefore: lastUnchanged || undefined,
+        });
+      }
+      continue;
+    }
+
+    if (part.removed) {
+      for (const p of part.value) {
+        blocks.push({
+          key: `rem-${idx++}-${p.slice(0, 24)}`,
+          kind: 'remove',
+          oldText: p,
+          newText: '',
+        });
+      }
     }
   }
+
   return blocks;
 }
 
@@ -130,8 +198,10 @@ export function RevisionsView(props: RevisionsViewProps) {
     window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1600);
   };
 
-  const handleCopyFind = async (id: string, oldText: string) => {
-    const snippet = stripMdForSearch(oldText).split(' ').slice(0, 7).join(' ');
+  const handleCopyFind = async (id: string, text: string, fromTail = false) => {
+    const snippet = fromTail
+      ? tailSearchPhrase(text)
+      : stripMdForSearch(text).split(' ').slice(0, 7).join(' ');
     await navigator.clipboard.writeText(snippet);
     markCopied(`find:${id}`);
     props.onToast(
@@ -285,17 +355,29 @@ export function RevisionsView(props: RevisionsViewProps) {
                           </div>
 
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            {block.oldText && (
+                            {(block.oldText || block.anchorBefore) && (
                               <button
                                 className="btn btn-secondary btn-sm"
-                                onClick={() => handleCopyFind(uid, block.oldText)}
+                                onClick={() =>
+                                  block.oldText
+                                    ? handleCopyFind(uid, block.oldText, false)
+                                    : handleCopyFind(uid, block.anchorBefore || '', true)
+                                }
                               >
                                 {copiedId === `find:${uid}` ? (
                                   <Check size={13} strokeWidth={2} />
                                 ) : (
                                   <Search size={13} strokeWidth={1.7} />
                                 )}
-                                <span>{isEn ? 'Find (Cmd+F)' : 'Poišči (Cmd+F)'}</span>
+                                <span>
+                                  {block.oldText
+                                    ? isEn
+                                      ? 'Find (Cmd+F)'
+                                      : 'Poišči (Cmd+F)'
+                                    : isEn
+                                      ? 'Find insert spot (Cmd+F)'
+                                      : 'Poišči mesto (Cmd+F)'}
+                                </span>
                               </button>
                             )}
 
@@ -324,6 +406,13 @@ export function RevisionsView(props: RevisionsViewProps) {
                         </div>
 
                         <div className="code-diff-rows">
+                          {block.kind === 'add' && block.anchorBefore && (
+                            <div className="code-diff-anchor">
+                              <span>{isEn ? 'Insert right after:' : 'Prilepi takoj za stavkom:'}</span>
+                              <code>…{tailSearchPhrase(block.anchorBefore)}</code>
+                            </div>
+                          )}
+
                           {block.oldText && (
                             <div className="code-diff-line is-del">
                               <span className="code-diff-gutter">−</span>
