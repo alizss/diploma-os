@@ -1542,6 +1542,31 @@ select:focus-visible {
   border-left: 1px solid var(--border);
 }
 
+/* Split-mode breathing room so text and buttons never squish even with sidebar open */
+.workspace-body.is-split-active .editor-scroll {
+  padding: 16px 14px 48px;
+}
+
+.workspace-body.is-split-active .paper-sheet {
+  padding: 28px 30px 48px;
+}
+
+.workspace-body.is-split-active .editor-toolbar {
+  padding: 0 10px;
+}
+
+.workspace-body.is-split-active .editor-toolbar .save-status {
+  display: none;
+}
+
+.workspace-body.is-split-active .files-pane {
+  width: 232px;
+}
+
+.workspace-body.is-split-active .chapter-rail {
+  width: 204px;
+}
+
 .two-col-shell.is-rail-only {
   flex: none;
   width: auto;

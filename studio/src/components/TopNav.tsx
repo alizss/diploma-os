@@ -3,6 +3,7 @@ import {
   FileText,
   GitCompare,
   Moon,
+  PanelLeft,
   PanelRight,
   Sun,
 } from 'lucide-react';
@@ -18,6 +19,8 @@ interface TopNavProps {
   onTabChange: (tab: AppTab) => void;
   saveState: 'saved' | 'saving' | 'unsaved';
   openTicketCount: number;
+  showChaptersPane: boolean;
+  onToggleChaptersPane: () => void;
   showFilesPane: boolean;
   onToggleFilesPane: () => void;
   onOpenWizard: () => void;
@@ -30,6 +33,17 @@ export function TopNav(props: TopNavProps) {
   return (
     <header className="topbar">
       <div className="topbar-left">
+        {props.activeTab === 'chapters' && (
+          <button
+            className={`icon-btn ${props.showChaptersPane ? 'is-active' : ''}`}
+            onClick={props.onToggleChaptersPane}
+            title={isEn ? 'Toggle Chapters sidebar' : 'Pokaži / skrij Poglavja'}
+            aria-label="Toggle chapters sidebar"
+          >
+            <PanelLeft size={16} strokeWidth={1.6} />
+          </button>
+        )}
+
         <button className="brand-mark" onClick={() => props.onTabChange('chapters')}>
           <span className="brand-glyph">
             <BookOpen size={13} strokeWidth={2} />

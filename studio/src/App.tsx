@@ -61,6 +61,7 @@ export function App() {
     return 'chapters';
   });
 
+  const [showChaptersPane, setShowChaptersPane] = useState<boolean>(true);
   const [showFilesPane, setShowFilesPane] = useState<boolean>(
     () => localStorage.getItem('diploma-os-files-pane') !== '0'
   );
@@ -406,12 +407,14 @@ export function App() {
         }}
         saveState={saveState}
         openTicketCount={openTicketCount}
+        showChaptersPane={showChaptersPane}
+        onToggleChaptersPane={() => setShowChaptersPane((v) => !v)}
         showFilesPane={showFilesPane}
         onToggleFilesPane={() => setShowFilesPane((v) => !v)}
         onOpenWizard={() => setShowWizard(true)}
       />
 
-      <div className="workspace-body">
+      <div className={`workspace-body ${previewFile && previewSplit ? 'is-split-active' : ''}`}>
         {activeTab === 'chapters' && (
           <ChaptersView
             lang={lang}
@@ -421,11 +424,12 @@ export function App() {
             content={activeContent}
             paperFont={paperFont}
             externalUpdatePending={externalUpdatePending}
-            hideRail={Boolean(previewFile && previewSplit)}
+            hideRail={!showChaptersPane}
             hideEditor={Boolean(previewFile && !previewSplit)}
             onSelectChapter={(file) => {
-              setPreviewFile(null);
-              setPreviewSplit(false);
+              if (!previewSplit) {
+                setPreviewFile(null);
+              }
               selectChapter(file);
             }}
             onCreateChapter={handleCreateChapter}
@@ -467,15 +471,26 @@ export function App() {
             lang={lang}
             file={previewFile}
             splitMode={previewSplit}
-            onToggleSplit={() => setPreviewSplit((v) => !v)}
+            onToggleSplit={() => {
+              setPreviewSplit((cur) => {
+                const next = !cur;
+                if (next && window.innerWidth < 1520) {
+                  setShowChaptersPane(false);
+                } else if (!next) {
+                  setShowChaptersPane(true);
+                }
+                return next;
+              });
+            }}
             onClose={() => {
               setPreviewFile(null);
               setPreviewSplit(false);
+              setShowChaptersPane(true);
             }}
           />
         )}
 
-        {activeTab === 'chapters' && showFilesPane && !(previewFile && previewSplit) && (
+        {activeTab === 'chapters' && showFilesPane && (
           <FilesSidebar
             lang={lang}
             folders={workspace.folders}
