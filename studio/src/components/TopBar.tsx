@@ -8,8 +8,6 @@ import {
   PanelLeft,
   PanelRight,
   PenLine,
-  Search,
-  Settings,
   Sun,
 } from 'lucide-react';
 import type { Lang, Theme } from '../types';
@@ -26,14 +24,11 @@ interface TopBarProps {
   onToggleRight: () => void;
   chapterTitle: string;
   saveState: 'saved' | 'saving' | 'unsaved';
-  wordCount: number;
   mode: 'write' | 'word' | 'compare';
   onModeChange: (m: 'write' | 'word' | 'compare') => void;
   hasSnapshots: boolean;
   onQuickSnapshot: () => void;
   onOpenExport: () => void;
-  onOpenSettings: () => void;
-  onOpenCommand: () => void;
 }
 
 export function TopBar(props: TopBarProps) {
@@ -58,16 +53,17 @@ export function TopBar(props: TopBarProps) {
           <span>{s.appName}</span>
         </div>
 
-        <span className="divider-v" />
-
         {props.chapterTitle && (
-          <div className="doc-crumb">
-            <span className="doc-crumb-title">{props.chapterTitle}</span>
-            <span className="save-status">
-              <span className={`save-dot ${props.saveState !== 'saved' ? 'is-saving' : ''}`} />
-              <span>{props.saveState === 'saved' ? s.saved : props.saveState === 'saving' ? s.saving : s.unsaved}</span>
-            </span>
-          </div>
+          <>
+            <span className="divider-v" />
+            <div className="doc-crumb">
+              <span className="doc-crumb-title">{props.chapterTitle}</span>
+              <span className="save-status">
+                <span className={`save-dot ${props.saveState !== 'saved' ? 'is-saving' : ''}`} />
+                <span>{props.saveState === 'saved' ? s.saved : props.saveState === 'saving' ? s.saving : s.unsaved}</span>
+              </span>
+            </div>
+          </>
         )}
       </div>
 
@@ -102,11 +98,6 @@ export function TopBar(props: TopBarProps) {
             <span>{s.compare}</span>
           </button>
         </div>
-
-        <button className="btn btn-ghost btn-sm" onClick={props.onOpenCommand} title="Quick jump (Cmd+K)">
-          <Search size={14} strokeWidth={1.6} />
-          <span className="kbd">⌘K</span>
-        </button>
       </div>
 
       <div className="topbar-right">
@@ -143,15 +134,11 @@ export function TopBar(props: TopBarProps) {
           {props.theme === 'dark' ? <Sun size={16} strokeWidth={1.6} /> : <Moon size={16} strokeWidth={1.6} />}
         </button>
 
-        <button className="icon-btn" onClick={props.onOpenSettings} aria-label="Settings">
-          <Settings size={16} strokeWidth={1.6} />
-        </button>
-
         <button
           className={`icon-btn ${props.rightOpen ? 'is-active' : ''}`}
           onClick={props.onToggleRight}
-          title="Inspector (Cmd+/)"
-          aria-label="Toggle inspector"
+          title="Panel (Cmd+/)"
+          aria-label="Toggle right panel"
         >
           <PanelRight size={16} strokeWidth={1.6} />
         </button>

@@ -1,15 +1,10 @@
 import { useState } from 'react';
 import {
-  BookMarked,
   Check,
-  ClipboardCheck,
-  Copy,
   GitCompare,
   History,
-  MessageSquare,
   Plus,
   RotateCcw,
-  Send,
   ShieldCheck,
 } from 'lucide-react';
 import type {
@@ -19,18 +14,13 @@ import type {
   MentorTicket,
   SnapshotRecord,
   SourceItem,
-  StudioSettings,
 } from '../types';
 import { t } from '../lib/i18n';
-import { api } from '../lib/api';
 
 interface RightInspectorProps {
   lang: Lang;
   activeTab: InspectorTab;
   onTabChange: (tab: InspectorTab) => void;
-  activeFile: string | null;
-  activeContent: string;
-  settings: StudioSettings;
   tickets: MentorTicket[];
   sources: SourceItem[];
   snapshots: SnapshotRecord[];
@@ -44,22 +34,10 @@ interface RightInspectorProps {
   onCreateSnapshot: (note: string) => Promise<void>;
   onCompareSnapshot: (id: string) => void;
   onRestoreSnapshot: (id: string) => void;
-  onToast: (msg: string) => void;
-}
-
-interface ChatItem {
-  role: 'user' | 'assistant';
-  text: string;
-  copyable?: string;
 }
 
 export function RightInspector(props: RightInspectorProps) {
   const s = t(props.lang);
-
-  // Co-pilot state
-  const [chatInput, setChatInput] = useState('');
-  const [chatLoading, setChatLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatItem[]>([]);
 
   // Mentor state
   const [mentorInput, setMentorInput] = useState('');
@@ -74,75 +52,6 @@ export function RightInspector(props: RightInspectorProps) {
   // Snapshot state
   const [snapNote, setSnapNote] = useState('');
 
-  const sendChat = async (customPrompt?: string) => {
-    const prompt = (customPrompt ?? chatInput).trim();
-    if (!prompt) return;
-    setMessages((prev) => [...prev, { role: 'user', text: prompt }]);
-    if (!customPrompt) setChatInput('');
-    setChatLoading(true);
-    try {
-      const res = await api.aiChat({
-        message: prompt,
-        chapterFile: props.activeFile || undefined,
-        chapterContent: props.activeContent,
-        lang: props.lang,
-      });
-      if (res.text) {
-        setMessages((prev) => [...prev, { role: 'assistant', text: res.text! }]);
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            text:
-              props.lang === 'en'
-                ? 'Ready to paste into Cursor / Antigravity / Claude Desktop (or add an optional API key in Settings for inline replies):'
-                : 'Pripravljeno za lepljenje v Cursor / Antigravity / Claude Desktop (ali dodaj API ključ v nastavitvah za neposredne odgovore):',
-            copyable: res.readyPrompt || prompt,
-          },
-        ]);
-      }
-    } catch (err: unknown) {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', text: err instanceof Error ? err.message : 'Request failed' },
-      ]);
-    } finally {
-      setChatLoading(false);
-    }
-  };
-
-  const quickActions = [
-    {
-      label: s.qaRules,
-      prompt:
-        props.lang === 'en'
-          ? 'Review my uploaded faculty rules in 01_Pravila_fakultete and summarize the required margins, font, citation style, and AI disclosure policy.'
-          : 'Preglej naložena pravila fakultete v 01_Pravila_fakultete in povzemi zahtevane robove, pisavo, citiranje in pravila glede uporabe AI.',
-    },
-    {
-      label: s.qaOutline,
-      prompt:
-        props.lang === 'en'
-          ? 'Audit the structure and logical flow of this chapter against academic thesis standards.'
-          : 'Preglej strukturo in logični tok tega poglavja ter predlagaj konkretne izboljšave.',
-    },
-    {
-      label: s.qaHumanize,
-      prompt:
-        props.lang === 'en'
-          ? 'Flag any robotic AI phrasing in this chapter and suggest more natural scholarly wording.'
-          : 'Označi morebitna generična AI mašila v tem poglavju in predlagaj bolj naraven strokovni slog.',
-    },
-    {
-      label: s.qaDefense,
-      prompt:
-        props.lang === 'en'
-          ? 'Generate 5 tough defense committee questions based on this chapter.'
-          : 'Pripravi 5 zahtevnih vprašanj komisije za zagovor na podlagi tega poglavja.',
-    },
-  ];
-
   const extractShortCite = (title: string) => {
     const m = title.match(/^(\d+\.\s*)?([^(]+)\((\d{4}[a-z]?)\)/);
     if (m) return `(${m[2].trim()}, ${m[3]})`;
@@ -155,111 +64,34 @@ export function RightInspector(props: RightInspectorProps) {
     <aside className="sidebar-right">
       <div className="inspector-tabs" role="tablist">
         <button
-          className={`inspector-tab ${props.activeTab === 'copilot' ? 'is-active' : ''}`}
-          onClick={() => props.onTabChange('copilot')}
-          title={s.tabCopilot}
-        >
-          <MessageSquare size={14} strokeWidth={1.6} />
-        </button>
-        <button
           className={`inspector-tab ${props.activeTab === 'mentor' ? 'is-active' : ''}`}
           onClick={() => props.onTabChange('mentor')}
-          title={s.tabMentor}
         >
-          <ClipboardCheck size={14} strokeWidth={1.6} />
-          {openTicketCount > 0 && <span className="mono-num" style={{ fontSize: 11 }}>{openTicketCount}</span>}
+          <span>{s.tabMentor}</span>
+          {openTicketCount > 0 && <span className="mono-num tab-count">{openTicketCount}</span>}
         </button>
         <button
           className={`inspector-tab ${props.activeTab === 'sources' ? 'is-active' : ''}`}
           onClick={() => props.onTabChange('sources')}
-          title={s.tabSources}
         >
-          <BookMarked size={14} strokeWidth={1.6} />
-          {props.sources.length > 0 && <span className="mono-num" style={{ fontSize: 11 }}>{props.sources.length}</span>}
+          <span>{s.tabSources}</span>
+          {props.sources.length > 0 && <span className="mono-num tab-count">{props.sources.length}</span>}
         </button>
         <button
           className={`inspector-tab ${props.activeTab === 'checks' ? 'is-active' : ''}`}
           onClick={() => props.onTabChange('checks')}
-          title={s.tabChecks}
         >
-          <ShieldCheck size={14} strokeWidth={1.6} />
+          <span>{s.tabChecks}</span>
         </button>
         <button
           className={`inspector-tab ${props.activeTab === 'versions' ? 'is-active' : ''}`}
           onClick={() => props.onTabChange('versions')}
-          title={s.tabVersions}
         >
-          <History size={14} strokeWidth={1.6} />
+          <span>{s.tabVersions}</span>
         </button>
       </div>
 
-      {/* TAB 1: CO-PILOT */}
-      {props.activeTab === 'copilot' && (
-        <div className="inspector-content">
-          <div className="panel-card">
-            <div className="panel-title">{s.tabCopilot}</div>
-            <div className="panel-muted">
-              {props.settings.hasApiKey ? s.copilotIntro : s.copilotSyncHint}
-            </div>
-            <div className="quick-actions-grid">
-              {quickActions.map((qa) => (
-                <button
-                  key={qa.label}
-                  className="btn btn-secondary btn-sm"
-                  style={{ height: 30, fontSize: 12, padding: '0 8px' }}
-                  onClick={() => sendChat(qa.prompt)}
-                  disabled={chatLoading}
-                >
-                  {qa.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="chat-list" style={{ flex: 1 }}>
-            {messages.map((m, idx) => (
-              <div key={idx} className={`chat-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}`}>
-                <div>{m.text}</div>
-                {m.copyable && (
-                  <div style={{ marginTop: 8, display: 'flex', justifyContent: 'flex-end' }}>
-                    <button
-                      className="btn btn-secondary btn-sm"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(m.copyable!);
-                        props.onToast(s.copied);
-                      }}
-                    >
-                      <Copy size={13} strokeWidth={1.6} />
-                      <span>{s.copyPrompt}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendChat();
-            }}
-            style={{ display: 'flex', gap: 6, marginTop: 'auto' }}
-          >
-            <input
-              className="input"
-              placeholder={s.copilotPlaceholder}
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              disabled={chatLoading}
-            />
-            <button className="btn btn-primary" type="submit" disabled={chatLoading || !chatInput.trim()}>
-              <Send size={14} strokeWidth={1.7} />
-            </button>
-          </form>
-        </div>
-      )}
-
-      {/* TAB 2: MENTOR TICKETS */}
+      {/* TAB 1: MENTOR TICKETS */}
       {props.activeTab === 'mentor' && (
         <div className="inspector-content">
           <div className="panel-card">
@@ -314,7 +146,7 @@ export function RightInspector(props: RightInspectorProps) {
         </div>
       )}
 
-      {/* TAB 3: VERIFIED SOURCES */}
+      {/* TAB 2: VERIFIED SOURCES */}
       {props.activeTab === 'sources' && (
         <div className="inspector-content">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -387,7 +219,7 @@ export function RightInspector(props: RightInspectorProps) {
         </div>
       )}
 
-      {/* TAB 4: QUALITY CHECKS */}
+      {/* TAB 3: QUALITY CHECKS */}
       {props.activeTab === 'checks' && (
         <div className="inspector-content">
           <button className="btn btn-primary" onClick={props.onRunChecks} disabled={props.checksLoading}>
@@ -454,7 +286,7 @@ export function RightInspector(props: RightInspectorProps) {
         </div>
       )}
 
-      {/* TAB 5: VERSION SNAPSHOTS */}
+      {/* TAB 4: VERSION SNAPSHOTS */}
       {props.activeTab === 'versions' && (
         <div className="inspector-content">
           <div className="panel-card">

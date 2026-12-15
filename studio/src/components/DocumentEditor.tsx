@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -12,8 +12,6 @@ import { diffWords } from 'diff';
 import {
   Bold,
   BookOpen,
-  Check,
-  Copy,
   FilePlus,
   Heading1,
   Heading2,
@@ -28,13 +26,10 @@ import {
   Type,
   Underline as UnderlineIcon,
   Undo2,
-  Wand2,
-  X,
 } from 'lucide-react';
 import type { Lang, PaperFont, SnapshotRecord } from '../types';
 import { t } from '../lib/i18n';
 import { htmlToMarkdown, markdownToHtml } from '../lib/markdown';
-import { api } from '../lib/api';
 
 interface DocumentEditorProps {
   lang: Lang;
@@ -56,21 +51,12 @@ interface DocumentEditorProps {
   onSeedDefaults: () => void;
   onCreateChapter: () => void;
   insertSignal: { text: string; seq: number } | null;
-  onToast: (msg: string) => void;
 }
 
 export function DocumentEditor(props: DocumentEditorProps) {
   const s = t(props.lang);
   const lastLoadedFileRef = useRef<string | null>(null);
   const lastAppliedMdRef = useRef<string>('');
-  const [selectedText, setSelectedText] = useState('');
-  const [selectionRange, setSelectionRange] = useState<{ from: number; to: number } | null>(null);
-  const [rewriteLoading, setRewriteLoading] = useState(false);
-  const [rewriteProposal, setRewriteProposal] = useState<{
-    original: string;
-    proposed: string | null;
-    readyPrompt?: string;
-  } | null>(null);
 
   const editor = useEditor({
     extensions: [
@@ -93,34 +79,17 @@ export function DocumentEditor(props: DocumentEditorProps) {
       lastAppliedMdRef.current = md;
       props.onChangeMarkdown(md);
     },
-    onSelectionUpdate: ({ editor: ed }) => {
-      const { from, to } = ed.state.selection;
-      if (to - from >= 12) {
-        const slice = ed.state.doc.textBetween(from, to, ' ').trim();
-        if (slice.length >= 12) {
-          setSelectedText(slice);
-          setSelectionRange({ from, to });
-          return;
-        }
-      }
-      setSelectedText('');
-      setSelectionRange(null);
-    },
   });
 
-  // Sync external chapter switch or reload into TipTap cleanly
   useEffect(() => {
     if (!editor) return;
     if (props.chapterFile !== lastLoadedFileRef.current || props.content !== lastAppliedMdRef.current) {
       lastLoadedFileRef.current = props.chapterFile;
       lastAppliedMdRef.current = props.content;
       editor.commands.setContent(markdownToHtml(props.content), false);
-      setSelectedText('');
-      setRewriteProposal(null);
     }
   }, [editor, props.chapterFile, props.content]);
 
-  // Insert citation or snippet from right inspector at current cursor
   useEffect(() => {
     if (!editor || !props.insertSignal) return;
     editor.chain().focus().insertContent(` ${props.insertSignal.text} `).run();
@@ -142,47 +111,6 @@ export function DocumentEditor(props: DocumentEditorProps) {
     return { added, removed };
   }, [diffParts]);
 
-  const handleRewriteAction = async (action: string) => {
-    if (!selectedText) return;
-    setRewriteLoading(true);
-    try {
-      const res = await api.aiRewrite({
-        selectedText,
-        action,
-        chapterFile: props.chapterFile || undefined,
-        lang: props.lang,
-      });
-      setRewriteProposal({
-        original: selectedText,
-        proposed: res.text,
-        readyPrompt: res.readyPrompt,
-      });
-    } catch (err: unknown) {
-      props.onToast(err instanceof Error ? err.message : 'Rewrite failed');
-    } finally {
-      setRewriteLoading(false);
-    }
-  };
-
-  const acceptRewrite = () => {
-    if (!editor || !rewriteProposal?.proposed || !selectionRange) return;
-    editor
-      .chain()
-      .focus()
-      .setTextSelection(selectionRange)
-      .insertContent(rewriteProposal.proposed)
-      .run();
-    setRewriteProposal(null);
-    setSelectedText('');
-  };
-
-  const copyReadyPrompt = async () => {
-    if (!rewriteProposal?.readyPrompt) return;
-    await navigator.clipboard.writeText(rewriteProposal.readyPrompt);
-    props.onToast(s.copied);
-  };
-
-  // Empty workspace state
   if (!props.chapterFile) {
     return (
       <main className="editor-pane">
@@ -206,9 +134,11 @@ export function DocumentEditor(props: DocumentEditorProps) {
     );
   }
 
+  const wordCount = props.content.trim() ? props.content.trim().split(/\s+/).length : 0;
+  const pageCount = Math.max(0.1, Math.round((wordCount / 300) * 10) / 10);
+
   return (
     <main className="editor-pane">
-      {/* Quiet formatting toolbar */}
       {props.mode === 'write' ? (
         <div className="editor-toolbar">
           <div className="toolbar-group">
@@ -301,9 +231,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
 
           <div className="toolbar-group" style={{ gap: 10 }}>
             <span className="save-status mono-num">
-              {(props.content.trim() ? props.content.trim().split(/\s+/).length : 0).toLocaleString()} {s.words} ·{' '}
-              {Math.max(0.1, Math.round(((props.content.trim() ? props.content.trim().split(/\s+/).length : 0) / 300) * 10) / 10)}{' '}
-              {s.pages}
+              {wordCount.toLocaleString()} {s.words} · {pageCount} {s.pages}
             </span>
             <div className="segmented">
               <button
@@ -362,7 +290,6 @@ export function DocumentEditor(props: DocumentEditorProps) {
         </div>
       )}
 
-      {/* Scrollable Desk Canvas */}
       <div className="editor-scroll">
         {props.externalUpdatePending && (
           <div className="sync-banner">
@@ -378,80 +305,6 @@ export function DocumentEditor(props: DocumentEditorProps) {
           </div>
         )}
 
-        {/* Inline Selection Action Pill (replaces Cmd+F copy-paste) */}
-        {props.mode === 'write' && selectedText && !rewriteProposal && (
-          <div className="selection-bar">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              <Wand2 size={14} strokeWidth={1.6} style={{ color: 'var(--accent-ink)', flex: 'none' }} />
-              <span className="panel-muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220 }}>
-                “{selectedText}”
-              </span>
-            </div>
-            <div style={{ display: 'flex', gap: 4 }}>
-              <button className="btn btn-secondary btn-sm" disabled={rewriteLoading} onClick={() => handleRewriteAction('academic')}>
-                {s.rewriteAcademic}
-              </button>
-              <button className="btn btn-secondary btn-sm" disabled={rewriteLoading} onClick={() => handleRewriteAction('concise')}>
-                {s.rewriteConcise}
-              </button>
-              <button className="btn btn-secondary btn-sm" disabled={rewriteLoading} onClick={() => handleRewriteAction('humanize')}>
-                {s.rewriteHumanize}
-              </button>
-              <button className="btn btn-secondary btn-sm" disabled={rewriteLoading} onClick={() => handleRewriteAction('expand')}>
-                {s.rewriteExpand}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Inline Diff Proposal Card */}
-        {rewriteProposal && (
-          <div className="rewrite-proposal">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="panel-title">
-                {rewriteProposal.proposed ? s.diffHeader : s.copyPrompt}
-              </span>
-              <button className="icon-btn" style={{ width: 26, height: 26 }} onClick={() => setRewriteProposal(null)}>
-                <X size={14} strokeWidth={1.6} />
-              </button>
-            </div>
-
-            {rewriteProposal.proposed ? (
-              <>
-                <div className="diff-body" style={{ fontSize: 14.5, lineHeight: 1.65 }}>
-                  {diffWords(rewriteProposal.original, rewriteProposal.proposed).map((part, i) => (
-                    <span key={i} className={part.added ? 'diff-add' : part.removed ? 'diff-del' : undefined}>
-                      {part.value}
-                    </span>
-                  ))}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                  <button className="btn btn-secondary btn-sm" onClick={() => setRewriteProposal(null)}>
-                    {s.discardChange}
-                  </button>
-                  <button className="btn btn-primary btn-sm" onClick={acceptRewrite}>
-                    <Check size={14} strokeWidth={1.8} />
-                    <span>{s.acceptChange}</span>
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="panel-muted" style={{ whiteSpace: 'pre-wrap', background: 'var(--bg-canvas)', padding: 10, borderRadius: 8 }}>
-                  {rewriteProposal.readyPrompt}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                  <button className="btn btn-primary btn-sm" onClick={copyReadyPrompt}>
-                    <Copy size={13} strokeWidth={1.6} />
-                    <span>{s.copyPrompt}</span>
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* The Tactile Document Sheet */}
         <article className={`paper-sheet font-${props.paperFont}`}>
           {props.mode === 'write' ? (
             <EditorContent editor={editor} />

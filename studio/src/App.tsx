@@ -5,7 +5,7 @@ import { DocumentEditor } from './components/DocumentEditor';
 import { WordPreview } from './components/WordPreview';
 import { FileViewer, type ActivePreviewFile } from './components/FileViewer';
 import { RightInspector } from './components/RightInspector';
-import { CommandPalette, ExportModal, ProjectModal, SettingsModal } from './components/Modals';
+import { CommandPalette, ExportModal, ProjectModal } from './components/Modals';
 import { api } from './lib/api';
 import { countWordsFromText } from './lib/markdown';
 import type {
@@ -50,7 +50,7 @@ export function App() {
 
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(() => !new URLSearchParams(window.location.search).get('preview'));
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('copilot');
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('mentor');
   const [mode, setMode] = useState<'write' | 'word' | 'compare'>(() => {
     const p = new URLSearchParams(window.location.search).get('mode');
     return p === 'word' ? 'word' : 'write';
@@ -82,7 +82,7 @@ export function App() {
   const [checksLoading, setChecksLoading] = useState(false);
   const [insertSignal, setInsertSignal] = useState<{ text: string; seq: number } | null>(null);
 
-  const [modal, setModal] = useState<'project' | 'export' | 'settings' | 'command' | null>(null);
+  const [modal, setModal] = useState<'project' | 'export' | 'command' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const saveTimerRef = useRef<number | null>(null);
@@ -310,7 +310,6 @@ export function App() {
         onToggleRight={() => setRightOpen((v) => !v)}
         chapterTitle={activeChapterObj?.title || ''}
         saveState={saveState}
-        wordCount={activeChapterObj?.words || 0}
         mode={mode}
         onModeChange={async (m) => {
           if (m === 'compare' && workspace.snapshots.length > 0) {
@@ -325,8 +324,6 @@ export function App() {
         hasSnapshots={workspace.snapshots.length > 0}
         onQuickSnapshot={() => handleCreateSnapshot()}
         onOpenExport={() => setModal('export')}
-        onOpenSettings={() => setModal('settings')}
-        onOpenCommand={() => setModal('command')}
       />
 
       <div className="workspace-body">
@@ -418,7 +415,6 @@ export function App() {
               onSeedDefaults={handleSeedDefaults}
               onCreateChapter={handleCreateChapter}
               insertSignal={insertSignal}
-              onToast={showToast}
             />
           ))}
 
@@ -440,9 +436,6 @@ export function App() {
             lang={lang}
             activeTab={inspectorTab}
             onTabChange={setInspectorTab}
-            activeFile={activeFile}
-            activeContent={activeContent}
-            settings={workspace.settings}
             tickets={workspace.tickets}
             sources={workspace.sources}
             snapshots={workspace.snapshots}
@@ -465,7 +458,6 @@ export function App() {
             onCreateSnapshot={handleCreateSnapshot}
             onCompareSnapshot={openCompareWithSnapshot}
             onRestoreSnapshot={handleRestoreSnapshot}
-            onToast={showToast}
           />
         )}
       </div>
@@ -492,19 +484,6 @@ export function App() {
             const res = await api.exportDocx(opts);
             await refreshWorkspace(false);
             return res;
-          }}
-          onClose={() => setModal(null)}
-        />
-      )}
-
-      {modal === 'settings' && (
-        <SettingsModal
-          lang={lang}
-          settings={workspace.settings}
-          onSave={async (patch: Partial<StudioSettings> & { apiKey?: string }) => {
-            const updated = await api.updateSettings(patch);
-            setWorkspace((prev) => (prev ? { ...prev, settings: updated } : prev));
-            showToast(lang === 'en' ? 'Settings saved' : 'Nastavitve shranjene');
           }}
           onClose={() => setModal(null)}
         />
