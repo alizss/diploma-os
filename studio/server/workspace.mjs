@@ -221,6 +221,201 @@ export async function listDropFolders(rootDir) {
   return results;
 }
 
+export async function syncAssetsInventoryToContext(rootDir) {
+  const contextPath = safeResolve(rootDir, '_sistem', 'CONTEXT.md');
+  let raw = await readTextSafe(contextPath);
+  if (!raw) return;
+
+  const folders = await listDropFolders(rootDir);
+  const byId = new Map(folders.map((f) => [f.id, f.files]));
+
+  const rowFor = (dir, files, minCount = 1) => {
+    const count = files.length;
+    const status = count >= minCount ? '`✅ Have`' : count > 0 ? '`⏳ Partial`' : '`⏳ Need`';
+    const note = count > 0 ? files.slice(0, 3).map((f) => f.name).join(', ') + (count > 3 ? ` (+${count - 3})` : '') : '';
+    return { dir, status, note };
+  };
+
+  const rows = [
+    ['Topic Proposal / Dispozicija & Sklep', rowFor('00_Uradni_dokumenti/', byId.get('official') || [], 1)],
+    ['Latest Faculty Rules PDF & Word Template', rowFor('01_Pravila_fakultete/', byId.get('rules') || [], 2)],
+    ['2–3 Recent Mentor Theses (DKUM/RUL)', rowFor('02_Primeri_mentorja/', byId.get('mentor') || [], 2)],
+    ['Literature PDFs', rowFor('03_Literatura/', byId.get('literature') || [], 3)],
+    ['Raw Data / Interviews / Survey / Charts', rowFor('05_Podatki_in_slike/', byId.get('data') || [], 1)],
+    ['Existing Draft / Word Versions', rowFor('06_Oddaja_in_zagovor/', byId.get('exports') || [], 1)],
+  ];
+
+  const tableLines = [
+    '## Student Assets Inventory (Auto-tracked by AI)',
+    '',
+    '| Asset | Folder | Status (`✅ Have` / `⏳ Need` / `N/A`) | Notes |',
+    '|-------|--------|----------------------------------------|-------|',
+    ...rows.map(([label, r]) => `| ${label} | \`${r.dir}\` | ${r.status} | ${r.note} |`),
+  ].join('\n');
+
+  const sectionRegex = /## Student Assets Inventory[\s\S]*?(?=\n---|\n## |$)/;
+  if (sectionRegex.test(raw)) {
+    raw = raw.replace(sectionRegex, tableLines + '\n');
+    await fs.writeFile(contextPath, raw, 'utf8');
+  }
+}
+
+export function buildAssetReadiness(meta, folders, chapters, sources) {
+  const byId = new Map(folders.map((f) => [f.id, f]));
+  const filesOf = (id) => byId.get(id)?.files || [];
+
+  const officialFiles = filesOf('official');
+  const rulesFiles = filesOf('rules');
+  const mentorFiles = filesOf('mentor');
+  const litFiles = filesOf('literature');
+  const dataFiles = filesOf('data');
+  const exportFiles = filesOf('exports');
+
+  const hasRulesPdf = rulesFiles.some((f) => f.ext === 'pdf');
+  const hasWordTemplate = rulesFiles.some((f) => f.ext === 'docx' || f.ext === 'doc');
+
+  const items = [
+    {
+      id: 'official',
+      folderId: 'official',
+      dir: '00_Uradni_dokumenti',
+      labelSl: 'Dispozicija in prijava teme',
+      labelEn: 'Disposition & topic proposal',
+      required: true,
+      status: officialFiles.length >= 1 ? 'have' : 'missing',
+      hintSl: officialFiles.length >= 1
+        ? `${officialFiles.length} dat.`
+        : 'Dodaj dispozicijo ali sklep o temi (PDF / DOCX)',
+      hintEn: officialFiles.length >= 1
+        ? `${officialFiles.length} file(s)`
+        : 'Add your approved topic proposal or disposition (PDF / DOCX)',
+      files: officialFiles,
+    },
+    {
+      id: 'rules',
+      folderId: 'rules',
+      dir: '01_Pravila_fakultete',
+      labelSl: 'Pravila fakultete (PDF) + Word predloga (.docx)',
+      labelEn: 'Faculty rules (PDF) + official Word template (.docx)',
+      required: true,
+      status: hasRulesPdf && hasWordTemplate ? 'have' : rulesFiles.length > 0 ? 'partial' : 'missing',
+      hintSl: hasRulesPdf && hasWordTemplate
+        ? 'Imaš pravila PDF in uradno Word predlogo'
+        : hasRulesPdf
+          ? 'Imaš PDF pravila — manjka še uradna Word predloga (.docx)'
+          : hasWordTemplate
+            ? 'Imaš Word predlogo — manjkajo še PDF navodila fakultete'
+            : 'Manjkata PDF navodila fakultete in uradna Word (.docx) predloga',
+      hintEn: hasRulesPdf && hasWordTemplate
+        ? 'Both rules PDF and official Word template present'
+        : hasRulesPdf
+          ? 'Rules PDF present — official Word template (.docx) still missing'
+          : hasWordTemplate
+            ? 'Word template present — faculty rules PDF still missing'
+            : 'Missing both faculty guidelines PDF and official Word (.docx) template',
+      files: rulesFiles,
+    },
+    {
+      id: 'mentor',
+      folderId: 'mentor',
+      dir: '02_Primeri_mentorja',
+      labelSl: 'Primeri diplomskih mentorja (2–3 PDF z DKUM/RUL)',
+      labelEn: 'Recent mentor theses (2–3 PDFs from repository)',
+      required: true,
+      status: mentorFiles.length >= 2 ? 'have' : mentorFiles.length === 1 ? 'partial' : 'missing',
+      hintSl: mentorFiles.length >= 2
+        ? `${mentorFiles.length} primerov — AI lahko izvleče slog mentorja`
+        : mentorFiles.length === 1
+          ? 'Imaš 1 primer — dodaj še 1–2 novejši diplomski svojega mentorja'
+          : 'Manjkajo 2–3 nedavne diplomske tvojega mentorja (AI ti lahko poišče linke)',
+      hintEn: mentorFiles.length >= 2
+        ? `${mentorFiles.length} examples — ready for mentor style extraction`
+        : mentorFiles.length === 1
+          ? '1 example added — add 1–2 more recent theses by your advisor'
+          : 'Missing 2–3 recent theses by your advisor (AI can find direct links)',
+      files: mentorFiles,
+    },
+    {
+      id: 'literature',
+      folderId: 'literature',
+      dir: '03_Literatura',
+      labelSl: 'Znanstvena literatura in viri (PDF članki)',
+      labelEn: 'Peer-reviewed literature & sources (PDFs)',
+      required: true,
+      status: litFiles.length >= 3 || sources.length >= 3 ? 'have' : litFiles.length > 0 || sources.length > 0 ? 'partial' : 'missing',
+      hintSl: litFiles.length >= 3
+        ? `${litFiles.length} PDF člankov · ${sources.length} preverjenih virov v SOURCES.md`
+        : `Trenutno ${litFiles.length} PDF-jev (priporočeno vsaj 3–5 za začetek poglavja 3)`,
+      hintEn: litFiles.length >= 3
+        ? `${litFiles.length} PDFs · ${sources.length} verified in SOURCES.md`
+        : `Currently ${litFiles.length} PDFs (recommended at least 3–5 to start theory)`,
+      files: litFiles,
+    },
+    {
+      id: 'data',
+      folderId: 'data',
+      dir: '05_Podatki_in_slike',
+      labelSl: 'Podatki, ankete, intervjuji ali grafi',
+      labelEn: 'Empirical data, surveys, interviews, or figures',
+      required: false,
+      status: dataFiles.length >= 1 ? 'have' : 'optional',
+      hintSl: dataFiles.length >= 1
+        ? `${dataFiles.length} dat. pripravljenih za empirični del`
+        : 'Neobvezno za teoretično nalogo; za empirično dodaj Excel, CSV ali slike',
+      hintEn: dataFiles.length >= 1
+        ? `${dataFiles.length} file(s) ready for empirical chapter`
+        : 'Optional for theoretical theses; add Excel, CSV, or figures if empirical',
+      files: dataFiles,
+    },
+    {
+      id: 'exports',
+      folderId: 'exports',
+      dir: '06_Oddaja_in_zagovor',
+      labelSl: 'Obstoječi Word osnutki / verzije za oddajo',
+      labelEn: 'Existing Word drafts / submission versions',
+      required: false,
+      status: exportFiles.length >= 1 ? 'have' : 'optional',
+      hintSl: exportFiles.length >= 1
+        ? `${exportFiles.length} dat. (${exportFiles[0].name})`
+        : 'Če že imaš delno napisan Word osnutek, ga spusti sem za AI pregled',
+      hintEn: exportFiles.length >= 1
+        ? `${exportFiles.length} file(s) (${exportFiles[0].name})`
+        : 'If you already have a partial Word draft, drop it here for an AI audit',
+      files: exportFiles,
+    },
+  ];
+
+  const missingSl = [];
+  const missingEn = [];
+  if (!meta.university || !meta.advisor || !(meta.titleLocal || meta.titleEn)) {
+    missingSl.push('Osnovni podatki naloge (fakulteta, smer, naslov, mentor)');
+    missingEn.push('Basic thesis details (university, program, title, advisor)');
+  }
+  for (const item of items) {
+    if (item.required && item.status !== 'have') {
+      missingSl.push(`${item.labelSl} (${item.hintSl})`);
+      missingEn.push(`${item.labelEn} (${item.hintEn})`);
+    }
+  }
+  if (chapters.length === 0) {
+    missingSl.push('Struktura poglavij v 04_Poglavja/');
+    missingEn.push('Chapter files in 04_Poglavja/');
+  }
+
+  const requiredItems = items.filter((i) => i.required);
+  const doneRequired = requiredItems.filter((i) => i.status === 'have').length + (meta.university && meta.advisor ? 1 : 0);
+  const totalRequired = requiredItems.length + 1;
+
+  return {
+    items,
+    doneRequired,
+    totalRequired,
+    pct: Math.round((doneRequired / totalRequired) * 100),
+    missingSl,
+    missingEn,
+  };
+}
+
 export async function uploadToFolder(rootDir, folderId, fileName, buffer) {
   const folder = FOLDERS.find((f) => f.id === folderId);
   if (!folder) throw new Error('Unknown folder');
@@ -230,6 +425,7 @@ export async function uploadToFolder(rootDir, folderId, fileName, buffer) {
   const dest = safeResolve(dirPath, clean);
   await fs.writeFile(dest, buffer);
   const stat = await fs.stat(dest);
+  await syncAssetsInventoryToContext(rootDir);
   return {
     folderId,
     dir: folder.dir,
@@ -247,6 +443,7 @@ export async function deleteFolderFile(rootDir, folderId, fileName) {
   if (clean.toLowerCase() === 'readme.md') throw new Error('Cannot delete README');
   const dest = safeResolve(rootDir, folder.dir, clean);
   await fs.unlink(dest);
+  await syncAssetsInventoryToContext(rootDir);
   return { ok: true };
 }
 

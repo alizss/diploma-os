@@ -120,6 +120,28 @@ export interface ChecksResult {
   };
 }
 
+export interface ReadinessItem {
+  id: string;
+  folderId: string;
+  dir: string;
+  labelSl: string;
+  labelEn: string;
+  required: boolean;
+  status: 'have' | 'partial' | 'missing' | 'optional';
+  hintSl: string;
+  hintEn: string;
+  files: FolderFile[];
+}
+
+export interface AssetReadiness {
+  items: ReadinessItem[];
+  doneRequired: number;
+  totalRequired: number;
+  pct: number;
+  missingSl: string[];
+  missingEn: string[];
+}
+
 export interface WorkspaceData {
   rootDir: string;
   platform: string;
@@ -127,6 +149,7 @@ export interface WorkspaceData {
   chapters: ChapterSummary[];
   chaptersFull?: ChapterFull[];
   folders: FolderInfo[];
+  readiness: AssetReadiness;
   snapshots: SnapshotRecord[];
   tickets: MentorTicket[];
   sources: SourceItem[];

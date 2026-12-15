@@ -295,11 +295,10 @@ export function App() {
                 meta={workspace.meta}
                 chapters={workspace.chapters}
                 folders={workspace.folders}
-                snapshots={workspace.snapshots}
+                readiness={workspace.readiness}
                 onOpenProjectSetup={() => setModal('project')}
                 onSeedDefaults={handleSeedDefaults}
                 onGoToChapters={() => setActiveTab('chapters')}
-                onGoToRevisions={() => setActiveTab('revisions')}
                 onUploadFiles={handleUploadFiles}
                 onDeleteFile={handleDeleteFile}
                 onPreviewFile={(folder, file) =>
@@ -393,8 +392,8 @@ export function App() {
           lang={lang}
           meta={workspace.meta}
           onSave={async (patch: Partial<ProjectMeta>) => {
-            const res = await api.updateContext(patch);
-            setWorkspace((prev) => (prev ? { ...prev, meta: res.meta } : prev));
+            await api.updateContext(patch);
+            await refreshWorkspace(false);
             showToast(lang === 'en' ? 'Thesis details saved' : 'Podatki naloge shranjeni');
           }}
           onClose={() => setModal(null)}

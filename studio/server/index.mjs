@@ -7,6 +7,7 @@ import {
   FOLDERS,
   addMentorFeedback,
   addSource,
+  buildAssetReadiness,
   createChapter,
   createSnapshot,
   deleteFolderFile,
@@ -146,6 +147,7 @@ async function buildWorkspacePayload() {
   ]);
   const { _rawApiKey, ...publicSettings } = settings;
   const initialChapter = chapters.length > 0 ? await getChapter(ROOT_DIR, chapters[0].file) : null;
+  const readiness = buildAssetReadiness(context.meta, folders, chapters, sources.sources);
   return {
     rootDir: ROOT_DIR,
     platform: process.platform,
@@ -153,6 +155,7 @@ async function buildWorkspacePayload() {
     chapters,
     chaptersFull,
     folders,
+    readiness,
     snapshots,
     tickets: mentor.tickets,
     sources: sources.sources,

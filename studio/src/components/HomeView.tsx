@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import {
+  AlertCircle,
   ArrowRight,
   Check,
   Copy,
@@ -12,7 +13,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { ChapterSummary, FolderInfo, Lang, ProjectMeta, SnapshotRecord } from '../types';
+import type { AssetReadiness, ChapterSummary, FolderInfo, Lang, ProjectMeta } from '../types';
 import { t } from '../lib/i18n';
 
 interface HomeViewProps {
@@ -20,11 +21,10 @@ interface HomeViewProps {
   meta: ProjectMeta;
   chapters: ChapterSummary[];
   folders: FolderInfo[];
-  snapshots: SnapshotRecord[];
+  readiness: AssetReadiness;
   onOpenProjectSetup: () => void;
   onSeedDefaults: () => void;
   onGoToChapters: () => void;
-  onGoToRevisions: () => void;
   onUploadFiles: (folderId: string, files: FileList | File[]) => Promise<void>;
   onDeleteFile: (folderId: string, fileName: string) => Promise<void>;
   onPreviewFile: (folder: FolderInfo, file: { name: string; ext: string; size: number }) => void;
@@ -36,21 +36,18 @@ export function HomeView(props: HomeViewProps) {
   const s = t(props.lang);
   const [showGuide, setShowGuide] = useState<boolean>(() => localStorage.getItem('diploma-os-hide-guide') !== '1');
   const [dragFolder, setDragFolder] = useState<string | null>(null);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadTargetRef = useRef<string>('rules');
 
   const totalWords = props.chapters.reduce((sum, c) => sum + c.words, 0);
   const totalPages = Math.round((totalWords / 300) * 10) / 10;
-  const totalFiles = props.folders.reduce((sum, f) => sum + f.files.length, 0);
-
-  const step1Done = Boolean(props.meta.titleLocal || props.meta.titleEn) && Boolean(props.meta.university);
-  const step2Done = totalFiles > 0;
-  const step3Done = props.chapters.length > 0;
-  const step4Done = props.snapshots.length > 0;
-  const completedSteps = [step1Done, step2Done, step3Done, step4Done].filter(Boolean).length;
-
   const thesisTitle = props.meta.titleLocal || props.meta.titleEn || s.untitledThesis;
-  const thesisMetaLine = [props.meta.university, props.meta.program, props.meta.advisor].filter(Boolean).join(' · ') || s.noUniversity;
+  const thesisMetaLine =
+    [props.meta.university, props.meta.program, props.meta.advisor].filter(Boolean).join(' · ') || s.noUniversity;
+
+  const missing = props.lang === 'en' ? props.readiness.missingEn : props.readiness.missingSl;
+  const foldersById = new Map(props.folders.map((f) => [f.id, f]));
 
   const toggleGuide = () => {
     const next = !showGuide;
@@ -63,10 +60,65 @@ export function HomeView(props: HomeViewProps) {
     fileInputRef.current?.click();
   };
 
-  const copyStartCommand = async () => {
-    const cmd = props.lang === 'en' ? 'start' : 'začni';
-    await navigator.clipboard.writeText(cmd);
-    props.onToast(`${s.copied}: "${cmd}"`);
+  const copyAiAnalysisPrompt = async () => {
+    const haveLines = props.readiness.items
+      .filter((i) => i.files.length > 0)
+      .map((i) => `- ${i.dir}/: ${i.files.map((f) => f.name).join(', ')}`);
+
+    const prompt =
+      props.lang === 'en'
+        ? [
+            'Analyze my Diploma OS workspace and tell me what is still missing or needs attention:',
+            '',
+            `Thesis: ${props.meta.titleLocal || props.meta.titleEn || '[not set]'}`,
+            `University / Program: ${props.meta.university || '[not set]'} / ${props.meta.program || '[not set]'}`,
+            `Advisor: ${props.meta.advisor || '[not set]'}`,
+            '',
+            'Uploaded assets:',
+            ...(haveLines.length ? haveLines : ['- None uploaded yet']),
+            '',
+            'Detected gaps:',
+            ...(missing.length ? missing.map((m) => `- ${m}`) : ['- All core assets are present']),
+            '',
+            'Please inspect my uploaded files, verify if the faculty rules/template and mentor theses are current and relevant, help me find any missing rules/DKUM links/sources, and tell me the next exact step.',
+          ].join('\n')
+        : [
+            'Preglej moj Diploma OS projekt, analiziraj naložena gradiva in povej, kaj še manjka:',
+            '',
+            `Naslov: ${props.meta.titleLocal || props.meta.titleEn || '[še ni vneseno]'}`,
+            `Fakulteta / Smer: ${props.meta.university || '[še ni vneseno]'} / ${props.meta.program || '[še ni vneseno]'}`,
+            `Mentor: ${props.meta.advisor || '[še ni vneseno]'}`,
+            '',
+            'Že naložene datoteke:',
+            ...(haveLines.length ? haveLines : ['- Še brez naloženih datotek']),
+            '',
+            'Zaznane vrzeli (kaj še manjka):',
+            ...(missing.length ? missing.map((m) => `- ${m}`) : ['- Vsa ključna gradiva so pripravljena']),
+            '',
+            'Prosim preberi naložene datoteke, preveri ali so pravila/predloga in primeri mentorja ustrezni, pomagaj poiskati manjkajoče vire ali DKUM linke in predlagaj naslednji konkreten korak.',
+          ].join('\n');
+
+    await navigator.clipboard.writeText(prompt);
+    setCopiedPrompt(true);
+    props.onToast(
+      props.lang === 'en'
+        ? 'Analysis prompt copied — paste into Antigravity, Cursor, or Claude'
+        : 'Analiza kopirana — prilepi v Antigravity, Cursor ali Claude'
+    );
+    window.setTimeout(() => setCopiedPrompt(false), 2000);
+  };
+
+  const badgeText = (status: string) => {
+    if (props.lang === 'en') {
+      if (status === 'have') return 'Ready';
+      if (status === 'partial') return 'Partial';
+      if (status === 'missing') return 'Missing';
+      return 'Optional';
+    }
+    if (status === 'have') return 'Imam';
+    if (status === 'partial') return 'Dopolni';
+    if (status === 'missing') return 'Manjka';
+    return 'Neobvezno';
   };
 
   return (
@@ -85,7 +137,7 @@ export function HomeView(props: HomeViewProps) {
       />
 
       <div className="page-container">
-        {/* Hero Thesis Header */}
+        {/* Hero Header */}
         <section className="home-hero">
           <div style={{ minWidth: 0, flex: 1 }}>
             <h1 className="home-title">{thesisTitle}</h1>
@@ -103,21 +155,15 @@ export function HomeView(props: HomeViewProps) {
           </div>
         </section>
 
-        {/* Quiet 3-Card Visual Onboarding Walkthrough */}
+        {/* Collapsible 3-step How It Works */}
         {showGuide && (
           <section className="guide-strip">
             <div className="guide-strip-head">
               <span className="section-heading">{s.howItWorksTitle}</span>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button className="btn btn-secondary btn-sm" onClick={copyStartCommand}>
-                  <Copy size={13} strokeWidth={1.6} />
-                  <span>{s.copyStartCmd}</span>
-                </button>
-                <button className="btn btn-ghost btn-sm" onClick={() => props.onRevealFolder()}>
-                  <FolderOpen size={13} strokeWidth={1.6} />
-                  <span>{s.openWorkspaceFolder}</span>
-                </button>
-              </div>
+              <button className="btn btn-ghost btn-sm" onClick={() => props.onRevealFolder()}>
+                <FolderOpen size={13} strokeWidth={1.6} />
+                <span>{s.openWorkspaceFolder}</span>
+              </button>
             </div>
             <div className="guide-grid">
               <div className="guide-card">
@@ -136,142 +182,140 @@ export function HomeView(props: HomeViewProps) {
           </section>
         )}
 
-        {/* Guided A -> Z Checklist */}
+        {/* Smart Readiness Summary + 1-Click AI Gap Analysis */}
         <section className="surface-section">
-          <div className="section-header-row">
-            <div>
-              <h2 className="section-heading">{s.checklistTitle}</h2>
-            </div>
-            <div className="mono-num panel-muted" style={{ fontSize: 12 }}>
-              {completedSteps}/4 · {totalWords.toLocaleString()} {s.words} ({totalPages} {s.pages})
-            </div>
-          </div>
-
-          <div className="progress-track" style={{ marginBottom: 14 }}>
-            <div className="progress-fill" style={{ width: `${Math.max(6, (completedSteps / 4) * 100)}%` }} />
-          </div>
-
-          <div className="checklist-stack">
-            {/* Step 1 */}
-            <div className={`step-row ${step1Done ? 'is-done' : ''}`}>
-              <span className={`step-num ${step1Done ? 'is-done' : ''}`}>
-                {step1Done ? <Check size={13} strokeWidth={2.4} /> : '1'}
-              </span>
-              <div className="step-body">
-                <div className="step-title">{s.step1Title}</div>
-                <div className="step-desc">{s.step1Desc}</div>
+          <div className="readiness-header">
+            <div style={{ flex: 1, minWidth: 240 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <h2 className="section-heading">
+                  {props.lang === 'en' ? 'Readiness & what is missing' : 'Pripravljenost in kaj še manjka'}
+                </h2>
+                <span className="mono-num panel-muted" style={{ fontSize: 12 }}>
+                  {props.readiness.doneRequired}/{props.readiness.totalRequired} · {props.readiness.pct}%
+                </span>
               </div>
-              <button className="btn btn-secondary btn-sm" onClick={props.onOpenProjectSetup}>
-                {step1Done ? s.editThesisInfo : s.editThesisInfo}
+              <div className="progress-track" style={{ marginTop: 10, maxWidth: 420 }}>
+                <div className="progress-fill" style={{ width: `${Math.max(5, props.readiness.pct)}%` }} />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" onClick={copyAiAnalysisPrompt}>
+                {copiedPrompt ? <Check size={14} strokeWidth={2} /> : <Copy size={14} strokeWidth={1.7} />}
+                <span>
+                  {props.lang === 'en' ? 'Copy gap analysis for AI' : 'Kopiraj analizo za AI'}
+                </span>
               </button>
-            </div>
 
-            {/* Step 2 */}
-            <div className={`step-row ${step2Done ? 'is-done' : ''}`}>
-              <span className={`step-num ${step2Done ? 'is-done' : ''}`}>
-                {step2Done ? <Check size={13} strokeWidth={2.4} /> : '2'}
-              </span>
-              <div className="step-body">
-                <div className="step-title">{s.step2Title}</div>
-                <div className="step-desc">{s.step2Desc}</div>
-              </div>
-              <a className="btn btn-secondary btn-sm" href="#materials-section">
-                {step2Done ? `${totalFiles} dat.` : s.openMaterials}
-              </a>
-            </div>
-
-            {/* Step 3 */}
-            <div className={`step-row ${step3Done ? 'is-done' : ''}`}>
-              <span className={`step-num ${step3Done ? 'is-done' : ''}`}>
-                {step3Done ? <Check size={13} strokeWidth={2.4} /> : '3'}
-              </span>
-              <div className="step-body">
-                <div className="step-title">{s.step3Title}</div>
-                <div className="step-desc">{s.step3Desc}</div>
-              </div>
               {props.chapters.length === 0 ? (
-                <button className="btn btn-primary btn-sm" onClick={props.onSeedDefaults}>
-                  <FilePlus size={14} strokeWidth={1.7} />
+                <button className="btn btn-secondary" onClick={props.onSeedDefaults}>
+                  <FilePlus size={14} strokeWidth={1.6} />
                   <span>{s.create8Chapters}</span>
                 </button>
               ) : (
-                <button className="btn btn-primary btn-sm" onClick={props.onGoToChapters}>
-                  <span>{s.openChapters}</span>
-                  <ArrowRight size={14} strokeWidth={1.7} />
+                <button className="btn btn-secondary" onClick={props.onGoToChapters}>
+                  <span>
+                    {s.openChapters} ({totalWords.toLocaleString()} {s.words} · {totalPages} {s.pages})
+                  </span>
+                  <ArrowRight size={14} strokeWidth={1.6} />
                 </button>
               )}
             </div>
-
-            {/* Step 4 */}
-            <div className={`step-row ${step4Done ? 'is-done' : ''}`}>
-              <span className={`step-num ${step4Done ? 'is-done' : ''}`}>
-                {step4Done ? <Check size={13} strokeWidth={2.4} /> : '4'}
-              </span>
-              <div className="step-body">
-                <div className="step-title">{s.step4Title}</div>
-                <div className="step-desc">{s.step4Desc}</div>
-              </div>
-              <button className="btn btn-secondary btn-sm" onClick={props.onGoToRevisions}>
-                <span>{step4Done ? props.snapshots[0].label : s.tabRevisions}</span>
-                <ArrowRight size={13} strokeWidth={1.6} />
-              </button>
-            </div>
           </div>
+
+          {missing.length > 0 ? (
+            <div className="missing-box">
+              <div className="missing-box-title">
+                <AlertCircle size={14} strokeWidth={1.7} style={{ color: 'var(--warn)', flex: 'none' }} />
+                <span>
+                  {props.lang === 'en'
+                    ? `${missing.length} items still needed before full drafting`
+                    : `Še ${missing.length} stvari manjka za celoten začetek`}
+                </span>
+              </div>
+              <ul className="missing-list">
+                {missing.map((m, idx) => (
+                  <li key={idx}>{m}</li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div className="missing-box is-complete">
+              <div className="missing-box-title">
+                <Check size={15} strokeWidth={2.2} style={{ color: 'var(--ok)', flex: 'none' }} />
+                <span>
+                  {props.lang === 'en'
+                    ? 'All core assets are ready — paste the analysis into your AI tool or open Chapters.'
+                    : 'Vsa ključna gradiva so zbrana — prilepi analizo v AI orodje ali odpri Poglavja.'}
+                </span>
+              </div>
+            </div>
+          )}
         </section>
 
-        {/* Clean 2x3 Materials Drag-and-Drop Grid */}
-        <section id="materials-section" className="surface-section">
+        {/* Unified Asset Inventory (Drop Files + Inspect Status + Click PDF to Preview) */}
+        <section className="surface-section">
           <div className="section-header-row" style={{ marginBottom: 14 }}>
             <div>
-              <h2 className="section-heading">{s.materialsTitle}</h2>
+              <h2 className="section-heading">
+                {props.lang === 'en' ? 'All thesis assets' : 'Vsa gradiva na enem mestu'}
+              </h2>
               <p className="panel-muted" style={{ margin: '2px 0 0' }}>{s.materialsSub}</p>
             </div>
           </div>
 
-          <div className="materials-grid">
-            {props.folders.map((folder) => {
-              const label = props.lang === 'en' ? folder.labelEn : folder.labelSl;
-              const desc = props.lang === 'en' ? folder.descEn : folder.descSl;
-              const isOver = dragFolder === folder.id;
+          <div className="asset-table">
+            {props.readiness.items.map((item) => {
+              const folder = foldersById.get(item.folderId);
+              const label = props.lang === 'en' ? item.labelEn : item.labelSl;
+              const hint = props.lang === 'en' ? item.hintEn : item.hintSl;
+              const isOver = dragFolder === item.folderId;
 
               return (
                 <div
-                  key={folder.id}
-                  className={`material-card ${isOver ? 'is-dragover' : ''}`}
+                  key={item.id}
+                  className={`asset-row ${isOver ? 'is-dragover' : ''}`}
                   onDragOver={(e) => {
                     e.preventDefault();
-                    if (dragFolder !== folder.id) setDragFolder(folder.id);
+                    if (dragFolder !== item.folderId) setDragFolder(item.folderId);
                   }}
-                  onDragLeave={() => setDragFolder((c) => (c === folder.id ? null : c))}
+                  onDragLeave={() => setDragFolder((c) => (c === item.folderId ? null : c))}
                   onDrop={async (e) => {
                     e.preventDefault();
                     setDragFolder(null);
                     if (e.dataTransfer.files?.length) {
-                      await props.onUploadFiles(folder.id, e.dataTransfer.files);
+                      await props.onUploadFiles(item.folderId, e.dataTransfer.files);
                     }
                   }}
                 >
-                  <div className="material-card-head">
-                    <div style={{ minWidth: 0 }}>
-                      <div className="material-card-title">{label}</div>
-                      <div className="material-card-desc">{desc}</div>
+                  <div className="asset-row-main">
+                    <span className={`asset-badge is-${item.status}`}>{badgeText(item.status)}</span>
+                    <div className="asset-row-info">
+                      <div className="asset-row-title">{label}</div>
+                      <div className="asset-row-hint">{hint}</div>
                     </div>
-                    <button
-                      className="icon-btn"
-                      style={{ width: 28, height: 28 }}
-                      title={s.openWorkspaceFolder}
-                      onClick={() => props.onRevealFolder(folder.dir)}
-                    >
-                      <ExternalLink size={14} strokeWidth={1.6} />
-                    </button>
+                    <div className="asset-row-actions">
+                      <button className="btn btn-secondary btn-sm" onClick={() => triggerUpload(item.folderId)}>
+                        <Upload size={13} strokeWidth={1.6} />
+                        <span>{props.lang === 'en' ? 'Add' : 'Dodaj'}</span>
+                      </button>
+                      <button
+                        className="icon-btn"
+                        style={{ width: 28, height: 28 }}
+                        title={s.openWorkspaceFolder}
+                        onClick={() => props.onRevealFolder(item.dir)}
+                      >
+                        <ExternalLink size={14} strokeWidth={1.6} />
+                      </button>
+                    </div>
                   </div>
 
-                  {folder.files.length > 0 && (
-                    <div className="material-files">
-                      {folder.files.map((f) => (
+                  {item.files.length > 0 && folder && (
+                    <div className="asset-file-chips">
+                      {item.files.map((f) => (
                         <div
                           key={f.name}
-                          className="drop-file-row"
+                          className="asset-file-chip"
                           onClick={() => props.onPreviewFile(folder, f)}
                           role="button"
                           tabIndex={0}
@@ -282,30 +326,22 @@ export function HomeView(props: HomeViewProps) {
                             }
                           }}
                         >
-                          <FileText size={14} strokeWidth={1.6} style={{ flex: 'none', color: 'var(--accent-ink)' }} />
-                          <span className="drop-file-name" title={f.name}>
-                            {f.name}
-                          </span>
+                          <FileText size={13} strokeWidth={1.6} style={{ color: 'var(--accent-ink)', flex: 'none' }} />
+                          <span className="asset-file-chip-name" title={f.name}>{f.name}</span>
                           <button
-                            className="icon-btn"
-                            style={{ width: 22, height: 22 }}
+                            className="asset-file-chip-del"
                             onClick={(e) => {
                               e.stopPropagation();
-                              props.onDeleteFile(folder.id, f.name);
+                              props.onDeleteFile(item.folderId, f.name);
                             }}
                             aria-label={`Remove ${f.name}`}
                           >
-                            <Trash2 size={12} strokeWidth={1.6} />
+                            <Trash2 size={11} strokeWidth={1.7} />
                           </button>
                         </div>
                       ))}
                     </div>
                   )}
-
-                  <button className="drop-zone-cta" onClick={() => triggerUpload(folder.id)}>
-                    <Upload size={13} strokeWidth={1.6} />
-                    <span>{s.dropOrClick}</span>
-                  </button>
                 </div>
               );
             })}
