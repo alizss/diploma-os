@@ -51,10 +51,16 @@ Build `_sistem/OUTLINE.md` with:
 
 ---
 
-## Step 3: Populate `_sistem/SOURCES.md` & `_sistem/PROGRESS.md`
+## Step 3: Vet Sources & Populate `_sistem/SOURCES.md` + `_sistem/PROGRESS.md`
 
-### 🤖 AI Task
-For every verified source (read dropped PDFs in `03_Literatura/` or verified web pages):
+### 🤖 AI Task — Source Vetting ("Ali so viri v redu?") & `_sistem/SOURCES.md`
+Before locking ANY student-dropped or web-found source into `_sistem/SOURCES.md`, **vet its academic quality** and report briefly to the student:
+- ✅ **Credible & peer-reviewed?** (Flag blog posts, Wikipedia, random non-academic sites, or predatory journals — allow industry reports like McKinsey/NVIDIA/Siemens only when labeled clearly as industry reports, not peer-reviewed studies.)
+- ✅ **Fresh enough?** (Prefer last 5–7 years for fast-moving fields; allow classic foundational textbooks.)
+- ✅ **Actually supports the mapped subsection?** (Don't stuff irrelevant citations.)
+- If a source is weak or doesn't fit, tell the student politely why and suggest a stronger replacement link.
+
+For every vetted & verified source (read dropped PDFs in `03_Literatura/` or verified web pages):
 1. Format the full reference strictly in the faculty's required citation style (`_sistem/RULES_REFERENCE.md` — e.g., APA 6 or APA 7).
 2. Add an entry in `_sistem/SOURCES.md` with:
    - Full formatted citation + DOI/URL
