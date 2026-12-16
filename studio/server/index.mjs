@@ -34,7 +34,6 @@ import {
   uploadToFolder,
   writeSettings,
 } from './workspace.mjs';
-import { exportThesisDocx } from './docx-export.mjs';
 import { runQualityChecks } from './checks.mjs';
 import { runAiChat, runInlineRewrite } from './ai.mjs';
 
@@ -318,8 +317,9 @@ async function handleApi(req, res, url) {
       return sendJson(res, 200, await restoreSnapshotChapter(ROOT_DIR, body.id, body.file));
     }
 
-    // Export DOCX
+    // Export DOCX (lazy-loaded so the server starts with zero node_modules)
     if (method === 'POST' && pathname === '/api/export/docx') {
+      const { exportThesisDocx } = await import('./docx-export.mjs');
       const body = await readJsonBody(req);
       const settings = await readSettings(ROOT_DIR);
       lastSelfWriteTs = Date.now();
