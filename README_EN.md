@@ -4,7 +4,7 @@
 
 **An open-source, A-to-Z operating system for writing, revising, and defending a Bachelor's or Master's thesis — combining persistent AI agent memory (`_sistem/`), a zero-install local visual workspace (Diploma OS Studio), and battle-tested advisor revision workflows.**
 
-> **🏆 Battle-Tested in Real Life:** Built while writing and defending a real **Engineering** thesis across **3 rounds of advisor feedback (`V1 → V2 → V3`)** — passing the official university plagiarism check at **0.04% similarity** and successfully graduating.
+> **🏆 Battle-Tested in Real Life:** Built while writing and defending a real **Engineering** thesis across **3 rounds of advisor feedback (`V1 → V2 → V3`)** — passing the official university similarity detector at **1.39% overall similarity** (highest single-source match **0.54%**, mostly standard template headings) and successfully graduating.
 
 Works plug-and-play in **Claude Desktop (`Code` tab)**, **Antigravity**, **Codex app**, **Cursor**, **T3 Code**, **Windsurf**, **Claude Code CLI**, and **OpenCode**.
 

@@ -64,7 +64,7 @@ Then ask ONLY for what is missing in ONE short, copy-pasteable block:
 > If you already have any files (**proposal/disposition, approval letter, datasets, interview notes, existing Word draft**), drop them into `00_Uradni_dokumenti/` or `05_Podatki_in_slike/` now and I'll auto-extract the details!
 >
 > Otherwise, just fill in these 6 quick lines:
-> 1. **University, faculty, study program / major & degree level** *(e.g. BSc Business Systems Engineering)*
+> 1. **University, faculty, study program / major & degree level** *(e.g. BSc Engineering)*
 > 2. **Thesis title or working topic**
 > 3. **Advisor / Mentor** *(+ co-advisor if any — so I can find their recent theses!)*
 > 4. **Thesis type & anonymity** *(theoretical / survey / company case study — named or anonymous "Company X"?)*
