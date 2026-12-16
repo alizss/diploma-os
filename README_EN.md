@@ -20,7 +20,13 @@ Everything lives inside **one local folder** on your computer — $0 hosting, 10
 | **2. Diploma OS Studio** *(auto-opens at `http://127.0.0.1:3456`)* | **The Clean Visual Desk.** Read & edit chapters (`Normal` or `MD`), view PDFs/CSVs side-by-side, 1-click **`Copy for Word`** / **`Copy MD`**, and step through advisor revisions (`M1 → M2 …`) as coding-tool red (`−`) / green (`+`) diffs. | Never stare at raw Markdown syntax or lose track of edits across rounds. Runs locally with zero `npm install` (just Node.js). |
 | **3. Official Word `.docx` Template** | **Your Final Submission File.** Paste cleanly from Studio (`Cmd+V` / `Ctrl+V`) so faculty margins, headers, page numbers, and Table of Contents never break. | 100% university formatting compliance without fragile Word automation. |
 
-### Diploma OS Studio — Live Preview
+### 🎬 Product Walkthrough Video (AI + Studio + Word)
+
+[![▶ Watch Product Walkthrough — Diploma OS + Studio (1:00 · 1080p 60fps)](./assets/walkthrough-thumb-en.png)](./assets/diploma-os-walkthrough.mp4)
+
+> **▶ Click to watch video** · **[🇬🇧 English Walkthrough (1:00)](./assets/diploma-os-walkthrough.mp4)** · **[🇸🇮 Slovenian Full AI + Studio Walkthrough (1:08)](./assets/diploma-os-walkthrough-slo.mp4)** *(includes live `začni` & `mentor` AI chat handoffs, chapter navigation, 50/50 PDF split view, Word paste & red/green diffs)*
+
+### Diploma OS Studio — Screenshots
 
 ![Diploma OS Studio — Clean Chapters, MD Mode & Side-by-Side Files](./assets/studio-workspace.png)
 

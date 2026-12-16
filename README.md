@@ -20,7 +20,13 @@ Vse ostane **100 % lokalno na tvojem računalniku** — 0 € gostovanja, popoln
 | **2. Diploma OS Studio** *(samodejno se odpre na `http://127.0.0.1:3456`)* | **Čist vizualni delovni prostor.** Beri in urejaj poglavja (`Običajno` ali `MD`), odpri PDF-je vzporedno, z enim klikom klikni **`Kopiraj za Word`** (ali **`Kopiraj MD`**) in v zavihku **`Popravki`** preglej rdeče (−) / zelene (+) spremembe po točkah (`M1 → M2 …`). | Nikoli ti ni treba gledati surove Markdown sintakse ali izgubljati pregleda nad popravki. Zažene se sam brez `npm install` (potrebuje le brezplačni Node.js). |
 | **3. Uradna Word predloga (`.docx`)** | **Končna datoteka za oddajo.** V uradno predlogo fakultete samo prilepiš (`Cmd+V` / `Ctrl+V`) iz Studia — robovi, glava, številke strani in kazalo ostanejo 100 % nedotaknjeni. | Popolna skladnost s pravili fakultete brez polomljenega oblikovanja. |
 
-### Diploma OS Studio v živo
+### 🎬 Video predstavitev v živo (AI + Studio + Word)
+
+[![▶ Oglej si video predstavitev — AI aplikacija, Diploma OS Studio in Word (1:08 · 1080p 60fps)](./assets/walkthrough-thumb-slo.png)](./assets/diploma-os-walkthrough-slo.mp4)
+
+> **▶ Klikni na sliko za ogled videa** · **[🇸🇮 Slovenska predstavitev (1:08)](./assets/diploma-os-walkthrough-slo.mp4)** *(prikazuje uporabo AI ukaza `začni`, navigacijo v Studiu, 50/50 PDF pogled, prilepek v Word in krog popravkov `mentor`)* · **[🇬🇧 English Walkthrough (1:00)](./assets/diploma-os-walkthrough.mp4)**
+
+### Diploma OS Studio — Posnetki zaslona
 
 ![Diploma OS Studio — Pregledna poglavja, MD pogled in vzporedne datoteke](./assets/studio-workspace.png)
 
