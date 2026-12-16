@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TopNav } from './components/TopNav';
-import { OnboardingWizard } from './components/OnboardingWizard';
 import { ChaptersView } from './components/ChaptersView';
 import { FilesSidebar } from './components/FilesSidebar';
 import { RevisionsView } from './components/RevisionsView';
@@ -66,9 +65,6 @@ export function App() {
   const [activeContent, setActiveContent] = useState<string>(boot?.initialChapter?.content || '');
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const [externalUpdatePending, setExternalUpdatePending] = useState(false);
-  const [aiLiveDetected, setAiLiveDetected] = useState<boolean>(
-    () => localStorage.getItem('diploma-os-ai-connected') === '1'
-  );
 
   const [previewFile, setPreviewFile] = useState<ActivePreviewFile | null>(() => {
     const qp = new URLSearchParams(window.location.search).get('preview');
@@ -87,19 +83,6 @@ export function App() {
     };
   });
   const [previewSplit, setPreviewSplit] = useState(true);
-
-  const [showWizard, setShowWizard] = useState<boolean>(() => {
-    const qp = new URLSearchParams(window.location.search).get('wizard');
-    if (qp === '1') return true;
-    if (qp === '0') return false;
-    if (localStorage.getItem('diploma-os-wizard-done') === '1') return false;
-    const isFresh =
-      boot &&
-      !boot.meta.university &&
-      !boot.meta.titleLocal &&
-      boot.chapters.length === 0;
-    return Boolean(isFresh);
-  });
   const [toast, setToast] = useState<string | null>(null);
 
   const pendingSaveRef = useRef<{ file: string; content: string; timer: number } | null>(null);
@@ -177,17 +160,13 @@ export function App() {
     }
   }, [boot, refreshWorkspace]);
 
-  // Live SSE sync with external AI agents (Antigravity / Cursor / Claude / Codex)
+  // Live SSE sync with external AI agents (Claude Desktop / Antigravity / Cursor / Codex / T3 Code)
   useEffect(() => {
     const es = new EventSource('/api/events');
     es.addEventListener('workspace-change', (ev) => {
       try {
         const payload = JSON.parse((ev as MessageEvent).data) as { files: string[]; external: boolean };
         if (!payload.external) return;
-        if (payload.files.some((f) => f.startsWith('_sistem/') || f.startsWith('04_Poglavja/'))) {
-          setAiLiveDetected(true);
-          localStorage.setItem('diploma-os-ai-connected', '1');
-        }
         refreshWorkspace(true);
         const cur = activeFileRef.current;
         if (cur && payload.files.some((f) => f.endsWith(cur))) {
@@ -257,40 +236,6 @@ export function App() {
     showToast(lang === 'en' ? 'Created 8 academic chapters' : 'Ustvarjenih 8 poglavij');
   };
 
-  const handleCopyStartPrompt = async () => {
-    if (!workspace) return;
-    const haveLines = workspace.readiness.items
-      .filter((i) => i.files.length > 0)
-      .map((i) => `- ${i.dir}/: ${i.files.map((f) => f.name).join(', ')}`);
-    const missing = lang === 'en' ? workspace.readiness.missingEn : workspace.readiness.missingSl;
-    const prompt =
-      lang === 'en'
-        ? [
-            'start',
-            '',
-            'Files I already added:',
-            ...(haveLines.length ? haveLines : ['- None yet']),
-            ...(missing.length ? ['', 'Still missing:', ...missing.map((m) => `- ${m}`)] : []),
-            '',
-            'Please inspect my files, extract faculty rules & mentor style, and guide me to start writing.',
-          ].join('\n')
-        : [
-            'začni',
-            '',
-            'Datoteke, ki sem jih že dodal/a:',
-            ...(haveLines.length ? haveLines : ['- Še brez datotek']),
-            ...(missing.length ? ['', 'Kaj še manjka:', ...missing.map((m) => `- ${m}`)] : []),
-            '',
-            'Prosim preglej naložene datoteke, izvleci pravila fakultete in slog mentorja ter začniva pisati.',
-          ].join('\n');
-    await navigator.clipboard.writeText(prompt);
-    showToast(
-      lang === 'en'
-        ? 'Starter prompt copied — paste into your AI chat'
-        : 'Začetni ukaz kopiran — prilepi ga v svoj AI klepet'
-    );
-  };
-
   const handleUploadFiles = async (folderId: string, files: FileList | File[]) => {
     const list = Array.from(files);
     for (const f of list) {
@@ -345,31 +290,14 @@ export function App() {
     showToast(lang === 'en' ? `Restored from ${snapshotId}` : `Obnovljeno iz ${snapshotId}`);
   };
 
+  const handleRenameSnapshot = async (snapshotId: string, note: string) => {
+    await api.renameSnapshot(snapshotId, note);
+    await refreshWorkspace(false);
+    showToast(lang === 'en' ? 'Version renamed' : 'Verzija preimenovana');
+  };
+
   if (!workspace) {
     return <div className="app-shell" />;
-  }
-
-  if (showWizard) {
-    return (
-      <>
-        <OnboardingWizard
-          lang={lang}
-          onLangChange={setLang}
-          rootDir={workspace.rootDir}
-          folders={workspace.folders.filter((f) => f.id !== 'system')}
-          aiLiveDetected={aiLiveDetected}
-          onUploadSmartFiles={handleUploadSmartFiles}
-          onRevealFolder={() => api.revealFolder()}
-          onFinish={() => {
-            localStorage.setItem('diploma-os-wizard-done', '1');
-            setActiveTab('chapters');
-            setShowWizard(false);
-          }}
-          onToast={showToast}
-        />
-        {toast && <div className="toast">{toast}</div>}
-      </>
-    );
   }
 
   const openTicketCount = workspace.tickets.filter((tk) => !tk.done).length;
@@ -393,7 +321,6 @@ export function App() {
         onToggleChaptersPane={() => setShowChaptersPane((v) => !v)}
         showFilesPane={showFilesPane}
         onToggleFilesPane={() => setShowFilesPane((v) => !v)}
-        onOpenWizard={() => setShowWizard(true)}
       />
 
       <div className={`workspace-body ${previewFile && previewSplit ? 'is-split-active' : ''}`}>
@@ -417,12 +344,10 @@ export function App() {
             }}
             onCreateChapter={handleCreateChapter}
             onSeedDefaults={handleSeedDefaults}
-            onCopyStartPrompt={handleCopyStartPrompt}
             onChangeMarkdown={handleChangeMarkdown}
             onReloadExternal={() => activeFile && selectChapter(activeFile, true)}
             onDismissExternal={() => setExternalUpdatePending(false)}
             onAfterCopyForWord={async (chapterFile) => {
-              // Auto-snapshot silently when copying for Word so Popravki tracks exact diffs from what went into Word
               try {
                 await flushPendingSave();
                 const ch = workspace.chapters.find((c) => c.file === chapterFile);
@@ -430,7 +355,7 @@ export function App() {
                   lang === 'en'
                     ? `Copied to Word${ch ? ` — ${ch.title}` : ''}`
                     : `Kopirano za Word${ch ? ` — ${ch.title}` : ''}`;
-                await api.createSnapshot(undefined, note);
+                await api.createSnapshot(undefined, note, true);
                 await refreshWorkspace(false);
               } catch {
                 // non-blocking
@@ -452,6 +377,7 @@ export function App() {
               setWorkspace((prev) => (prev ? { ...prev, tickets: res.tickets } : prev));
             }}
             onRestoreChapter={handleRestoreChapter}
+            onRenameSnapshot={handleRenameSnapshot}
             onToast={showToast}
           />
         )}

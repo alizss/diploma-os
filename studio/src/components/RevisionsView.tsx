@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Copy,
   Mail,
+  Pencil,
   RotateCcw,
   Search,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ interface RevisionsViewProps {
   mentorRounds: MentorRound[];
   onToggleTicket: (id: string) => Promise<void>;
   onRestoreChapter: (snapshotId: string, file: string) => Promise<void>;
+  onRenameSnapshot: (snapshotId: string, note: string) => Promise<void>;
   onToast: (msg: string) => void;
 }
 
@@ -330,20 +332,41 @@ export function RevisionsView(props: RevisionsViewProps) {
           </div>
 
           {props.snapshots.length > 0 && (
-            <div className="select-wrap">
-              <select
-                className="select-clean"
-                value={selectedSnapshot}
-                onChange={(e) => setSelectedSnapshot(e.target.value)}
-                aria-label={s.compareAgainst}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div className="select-wrap">
+                <select
+                  className="select-clean"
+                  value={selectedSnapshot}
+                  onChange={(e) => setSelectedSnapshot(e.target.value)}
+                  aria-label={s.compareAgainst}
+                >
+                  {props.snapshots.map((snap) => (
+                    <option key={snap.id} value={snap.id}>
+                      {snap.label} — {snap.note || new Date(snap.createdAt).toLocaleDateString()}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={14} strokeWidth={1.8} className="select-chevron" />
+              </div>
+
+              <button
+                className="icon-btn"
+                style={{ width: 32, height: 32 }}
+                title={isEn ? 'Rename version' : 'Preimenuj verzijo'}
+                onClick={() => {
+                  const cur = props.snapshots.find((sn) => sn.id === selectedSnapshot);
+                  if (!cur) return;
+                  const nextName = window.prompt(
+                    isEn ? `Name for ${cur.label}:` : `Ime verzije ${cur.label}:`,
+                    cur.note || ''
+                  );
+                  if (nextName !== null) {
+                    props.onRenameSnapshot(cur.id, nextName);
+                  }
+                }}
               >
-                {props.snapshots.map((snap) => (
-                  <option key={snap.id} value={snap.id}>
-                    {snap.label} — {snap.note || new Date(snap.createdAt).toLocaleDateString()}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={14} strokeWidth={1.8} className="select-chevron" />
+                <Pencil size={14} strokeWidth={1.6} />
+              </button>
             </div>
           )}
         </header>

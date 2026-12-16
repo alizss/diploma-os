@@ -23,7 +23,6 @@ interface TopNavProps {
   onToggleChaptersPane: () => void;
   showFilesPane: boolean;
   onToggleFilesPane: () => void;
-  onOpenWizard: () => void;
 }
 
 export function TopNav(props: TopNavProps) {
@@ -89,10 +88,6 @@ export function TopNav(props: TopNavProps) {
       </nav>
 
       <div className="topbar-right">
-        <button className="btn btn-ghost btn-sm" onClick={props.onOpenWizard}>
-          <span>{isEn ? 'AI guide' : 'Vodič za AI'}</span>
-        </button>
-
         <div className="segmented">
           <button
             className={`segmented-btn ${props.lang === 'sl' ? 'is-active' : ''}`}

@@ -22,6 +22,7 @@ import {
   openUrlInBrowser,
   readContext,
   readSettings,
+  renameSnapshot,
   restoreSnapshotChapter,
   revealInOS,
   safeResolve,
@@ -302,6 +303,13 @@ async function handleApi(req, res, url) {
       const id = url.searchParams.get('id') || '';
       const file = url.searchParams.get('file') || '';
       return sendJson(res, 200, await getSnapshotChapter(ROOT_DIR, id, file));
+    }
+
+    if (method === 'PATCH' && pathname.startsWith('/api/snapshots/')) {
+      const id = decodeURIComponent(pathname.slice('/api/snapshots/'.length));
+      const body = await readJsonBody(req);
+      lastSelfWriteTs = Date.now();
+      return sendJson(res, 200, await renameSnapshot(ROOT_DIR, id, body.note));
     }
 
     if (method === 'POST' && pathname === '/api/snapshots/restore') {

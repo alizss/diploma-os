@@ -33,7 +33,6 @@ interface ChaptersViewProps {
   onSelectChapter: (file: string) => void;
   onCreateChapter: () => void;
   onSeedDefaults: () => void;
-  onCopyStartPrompt: () => void;
   onChangeMarkdown: (file: string, md: string) => void;
   onReloadExternal: () => void;
   onDismissExternal: () => void;
@@ -91,11 +90,17 @@ export function ChaptersView(props: ChaptersViewProps) {
     }
   }, [editor, props.activeFile, props.content]);
 
-  const handleCopyForWord = async () => {
-    await copyMarkdownForWord(props.content);
-    setCopiedJustNow(true);
-    props.onToast(s.copiedForWord);
-    props.onAfterCopyForWord(props.activeFile);
+  const handlePrimaryCopy = async () => {
+    if (viewMode === 'md') {
+      await navigator.clipboard.writeText(props.content);
+      setCopiedJustNow(true);
+      props.onToast(isEn ? 'Copied raw Markdown' : 'Kopiran Markdown (.md)');
+    } else {
+      await copyMarkdownForWord(props.content);
+      setCopiedJustNow(true);
+      props.onToast(s.copiedForWord);
+      props.onAfterCopyForWord(props.activeFile);
+    }
     window.setTimeout(() => setCopiedJustNow(false), 1800);
   };
 
@@ -173,17 +178,17 @@ export function ChaptersView(props: ChaptersViewProps) {
             </h2>
             <p>
               {isEn
-                ? 'Your files are visible on the right. Copy the starter prompt into your AI chat — chapters will appear here live as it writes.'
-                : 'Tvoje datoteke so na desni. Kopiraj začetni ukaz v svoj AI klepet — poglavja se bodo v živo pojavila tukaj.'}
+                ? 'Open this folder in your AI app and type "start" — or create chapters here and drop files on the right.'
+                : 'Odpri to mapo v svojem AI orodju in napiši »začni« — ali ustvari poglavja tukaj in spusti gradiva na desno.'}
             </p>
             <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <button className="btn btn-primary" onClick={props.onCopyStartPrompt}>
-                <Copy size={14} strokeWidth={1.7} />
-                <span>{isEn ? 'Copy "start" prompt for AI' : 'Kopiraj ukaz "začni" za AI'}</span>
-              </button>
-              <button className="btn btn-secondary" onClick={props.onSeedDefaults}>
-                <FilePlus size={14} strokeWidth={1.6} />
+              <button className="btn btn-primary" onClick={props.onSeedDefaults}>
+                <FilePlus size={14} strokeWidth={1.7} />
                 <span>{s.create8Chapters}</span>
+              </button>
+              <button className="btn btn-secondary" onClick={props.onCreateChapter}>
+                <Plus size={14} strokeWidth={1.6} />
+                <span>{s.createBlank}</span>
               </button>
             </div>
           </div>
@@ -222,11 +227,21 @@ export function ChaptersView(props: ChaptersViewProps) {
               <div className="toolbar-group" style={{ gap: 6 }}>
                 <button
                   className="btn btn-primary btn-sm"
-                  onClick={handleCopyForWord}
-                  title={s.copyForWord}
+                  onClick={handlePrimaryCopy}
+                  title={viewMode === 'md' ? (isEn ? 'Copy Markdown' : 'Kopiraj MD') : s.copyForWord}
                 >
                   {copiedJustNow ? <Check size={14} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.7} />}
-                  <span>{props.compactToolbar ? (isEn ? 'Copy' : 'Kopiraj') : s.copyForWord}</span>
+                  <span>
+                    {viewMode === 'md'
+                      ? isEn
+                        ? 'Copy MD'
+                        : 'Kopiraj MD'
+                      : props.compactToolbar
+                        ? isEn
+                          ? 'Copy'
+                          : 'Kopiraj'
+                        : s.copyForWord}
+                  </span>
                 </button>
               </div>
             </div>

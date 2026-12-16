@@ -120,11 +120,18 @@ export const api = {
       body: JSON.stringify({ folderId, fileName }),
     }),
 
-  createSnapshot: (label?: string, note?: string) =>
+  createSnapshot: (label?: string, note?: string, dedupe = false) =>
     request<SnapshotRecord>('/api/snapshots', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ label, note }),
+      body: JSON.stringify({ label, note, dedupe }),
+    }),
+
+  renameSnapshot: (id: string, note: string) =>
+    request<SnapshotRecord>(`/api/snapshots/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note }),
     }),
 
   getSnapshotChapter: (id: string, file: string) =>

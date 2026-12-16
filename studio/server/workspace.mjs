@@ -521,17 +521,35 @@ export async function listSnapshots(rootDir) {
   }
 }
 
-export async function createSnapshot(rootDir, { label, note } = {}) {
+export async function createSnapshot(rootDir, { label, note, dedupe } = {}) {
   const base = safeResolve(rootDir, VERSIONS_DIR);
   await fs.mkdir(base, { recursive: true });
   const existing = await listSnapshots(rootDir);
+  const chapters = await listChapters(rootDir);
+
+  // If dedupe is enabled (e.g. repeated Copy-for-Word clicks), skip creating an identical snapshot
+  if (dedupe && existing.length > 0) {
+    const latest = existing[0];
+    let identical = latest.chapterCount === chapters.length;
+    if (identical) {
+      for (const ch of chapters) {
+        const cur = await fs.readFile(safeResolve(rootDir, '04_Poglavja', ch.file), 'utf8');
+        const prev = await readTextSafe(safeResolve(base, latest.id, ch.file), null);
+        if (prev !== cur) {
+          identical = false;
+          break;
+        }
+      }
+    }
+    if (identical) return latest;
+  }
+
   const nextNum = existing.length + 1;
   const id = `v${nextNum}`;
   const snapLabel = label?.trim() || id;
   const snapDir = safeResolve(base, id);
   await fs.mkdir(snapDir, { recursive: true });
 
-  const chapters = await listChapters(rootDir);
   let totalWords = 0;
   const chapterMeta = [];
 
@@ -555,6 +573,23 @@ export async function createSnapshot(rootDir, { label, note } = {}) {
   const next = [record, ...existing];
   await fs.writeFile(safeResolve(base, 'index.json'), JSON.stringify(next, null, 2), 'utf8');
   return record;
+}
+
+export async function renameSnapshot(rootDir, snapshotId, note) {
+  const base = safeResolve(rootDir, VERSIONS_DIR);
+  const existing = await listSnapshots(rootDir);
+  const cleanId = sanitizeFilename(snapshotId);
+  let updated = null;
+  const next = existing.map((sn) => {
+    if (sn.id === cleanId) {
+      updated = { ...sn, note: String(note ?? '').trim() };
+      return updated;
+    }
+    return sn;
+  });
+  if (!updated) throw new Error('Snapshot not found');
+  await fs.writeFile(safeResolve(base, 'index.json'), JSON.stringify(next, null, 2), 'utf8');
+  return updated;
 }
 
 export async function getSnapshotChapter(rootDir, snapshotId, file) {
