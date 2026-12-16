@@ -1,7 +1,5 @@
 # 🛠️ Complete Beginner Setup Guide (Step-by-Step, 5 Minutes)
 
-![Start in 5 Minutes — Zero Coding Needed](./assets/quickstart-4-steps.jpg)
-
 > **First, relax — zero tech skills required:**
 > - ❌ **NO** coding required.
 > - ❌ **NO** terminal / command line required.

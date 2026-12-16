@@ -1,10 +1,10 @@
-![Diploma OS — Slovenski vodič od A do Ž](./assets/hero-banner.jpg)
-
 # 🎓 Diploma OS — Slovenski vodič (od A do Ž)
 
 **Brez programiranja. Brez tehničnega žargona. Od praznega lista (ali komentarjev mentorja) do oddaje in zagovora.**
 
-Ta sistem je nastal iz prave izkušnje pisanja in uspešnega zagovora diplomske naloge (čez 3 kroge pravih pripomb mentorja). Vse, kar je delovalo — spomin med klepeti, analiza mentorjevega stila, preverjeni viri, pregleden lokalni prostor **Diploma OS Studio** ter neboleči popravki v Wordu — je zdaj zapakirano v eno preprosto mapo.
+> **🏆 Preverjeno v praksi:** S tem sistemom sem napisal in uspešno zagovarjal diplomsko nalogo (**diplomiral iz inženiringa poslovnih sistemov, UM FOV**) skozi **3 kroge pravih pripomb mentorja (`V1 → V2 → V3`)** — na uradnem preverjanju plagiatorstva je naloga dosegla **0,04 % podobnosti**.
+
+Vse, kar je delovalo — spomin med klepeti, analiza mentorjevega stila, preverjeni viri, pregleden lokalni prostor **Diploma OS Studio** ter neboleči popravki v Wordu — je zdaj zapakirano v eno preprosto mapo.
 
 ---
 
@@ -28,8 +28,6 @@ Vse ostane **100 % lokalno na tvojem računalniku** — 0 € gostovanja, popoln
 
 ## Začni v 4 preprostih korakih (~5 minut)
 
-![Začni v 5 minutah brez programiranja](./assets/quickstart-4-steps.jpg)
-
 1. **Namesti eno namizno AI aplikacijo** *(brez API ključev, brez terminala — in z jasno razlago razlike med aplikacijo in AI modelom)* → glej **[NASTAVITEV.md](./NASTAVITEV.md)**.
 2. **Prenesi to mapo:** na vrhu GitHub strani klikni zeleni gumb **`<> Code` → `Download ZIP`** in razpakiraj mapo kamorkoli (npr. Namizje, iCloud ali OneDrive).
 3. **Odpri mapo `diploma-os`** v svoji AI aplikaciji.
@@ -46,10 +44,6 @@ začni
 *(Studio lahko kadarkoli odpreš tudi ročno z dvoklikom na **`Zaženi_Diploma_OS.command`** na Macu ali **`Zazeni_Diploma_OS.bat`** na Windowsu.)*
 
 ---
-
-## Kako deluje od A do Ž
-
-![Kako deluje Diploma OS — od praznega lista do zagovora](./assets/how-it-works-a2z.jpg)
 
 ## Zakaj to deluje (in zakaj navaden ChatGPT v brskalniku pogrne)
 
@@ -77,8 +71,6 @@ začni
 ---
 
 ## Kam gre katera datoteka? (Samo 7 oštevilčenih map)
-
-![Kam gre katera datoteka — preprost vodič po mapah](./assets/folder-drop-guide.png)
 
 Mape `_sistem/` se ti sploh ni treba dotikati — upravlja jo AI sam. V Diploma OS Studio lahko datoteke samo povlečeš na desno okno **`Datoteke`** in se razvrstijo samodejno.
 

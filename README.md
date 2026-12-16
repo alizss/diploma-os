@@ -1,10 +1,10 @@
-![Diploma OS — A-to-Z Operating System for Writing, Revising & Defending Your Thesis](./assets/hero-banner.jpg)
-
 # 🎓 Diploma OS
 
 > **🇸🇮 Pišeš diplomsko ali magistrsko v slovenščini? Začni tukaj → [PREBERI_ME.md](./PREBERI_ME.md)** *(brez programerskega žargona, 5 minut do začetka)*
 
-**An open-source, A-to-Z operating system for writing, revising, and defending a Bachelor's or Master's thesis — combining persistent AI agent memory (`_sistem/`), a zero-install local visual workspace (**Diploma OS Studio**), and battle-tested advisor revision workflows.**
+**An open-source, A-to-Z operating system for writing, revising, and defending a Bachelor's or Master's thesis — combining persistent AI agent memory (`_sistem/`), a zero-install local visual workspace (Diploma OS Studio), and battle-tested advisor revision workflows.**
+
+> **🏆 Battle-Tested in Real Life:** Built while writing and defending a real **Business Systems Engineering** thesis (*Inženiring poslovnih sistemov, UM FOV*) across **3 rounds of advisor feedback (`V1 → V2 → V3`)** — passing the official university plagiarism check at **0.04% similarity** and successfully graduating.
 
 Works plug-and-play in **Claude Desktop (`Code` tab)**, **Antigravity**, **Codex app**, **Cursor**, **T3 Code**, **Windsurf**, **Claude Code CLI**, and **OpenCode**.
 
@@ -44,11 +44,6 @@ Most students try to write a thesis by pasting paragraphs into a browser chat (C
 
 ## The A → Z Journey
 
-![How Diploma OS Works — From Blank Page to Defense (A → Z)](./assets/how-it-works-a2z.jpg)
-
-<details>
-<summary>Text / Mermaid diagram version</summary>
-
 ```mermaid
 flowchart LR
     P1["1. Onboarding<br/>(Start / Draft / Mentor)"] --> P2["2. Faculty Rules<br/>& Mentor DNA"]
@@ -61,13 +56,9 @@ flowchart LR
     P7 --> P8["8. Submission &<br/>Defense Q&A"]
 ```
 
-</details>
-
 ---
 
 ## Quickstart (Pick Your Path)
-
-![Start in 5 Minutes — Zero Coding Needed](./assets/quickstart-4-steps.jpg)
 
 ### Path A — Regular Student (Zero Terminal, ~5 Minutes)
 1. Set up **one** desktop AI app paired with your AI account *(important: App/Editor ≠ AI Model — see **[SETUP.md](./SETUP.md)** or **[NASTAVITEV.md](./NASTAVITEV.md)** for click-by-click setup with zero API keys)*.
@@ -103,8 +94,6 @@ Then open any empty folder and tell your agent: *"use diploma-os to start my the
 ---
 
 ## Folder Overview (You Only Touch `00`–`06`)
-
-![Where Does Everything Go? — Simple Folder Guide](./assets/folder-drop-guide.png)
 
 ```text
 diploma-os/

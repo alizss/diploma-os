@@ -1,7 +1,5 @@
 # 🛠️ Nastavitev za popolne začetnike (korak za korakom)
 
-![Začni v 5 minutah brez programiranja](./assets/quickstart-4-steps.jpg)
-
 > **Najprej brez panike:**
 > - ❌ **NE** potrebuješ znati programirati.
 > - ❌ **NE** potrebuješ terminala ali ukazne vrstice.
