@@ -8,11 +8,15 @@
 
 ## The 6-Step Revision Protocol (Proven Across Multiple Real Review Cycles)
 
-### Step 1: Log Verbatim Feedback & Create Numbered Tickets
-1. Paste the advisor's **exact verbatim email/comments** into `_sistem/MENTOR_FEEDBACK_LOG.md` under a new section `## Povratna informacija #{N} / Feedback Round #{N}` (with date and submitted version, e.g., `V1`).
-2. Break every single remark into numbered tickets (`M1, M2, ...` for Round 1; continue numbering `M8, M9, ...` for Round 2 so IDs never collide!):
-   - Ticket ID | Short Summary | Affected Chapter(s) | Priority (`🔴 Critical` / `🟠 High` / `🟡 Minor`)
-3. Show the ticket table to the student and confirm if any ticket needs **student input** (e.g., new data, a decision on scope, or personal reflection) BEFORE editing.
+### Step 1: Snapshot Baseline, Log Verbatim Feedback & Create Numbered Tickets
+1. **Auto-snapshot the current chapters BEFORE editing anything** (so Diploma OS Studio's **`Popravki`** tab can show exact red `−` / green `+` diffs for every change):
+   ```bash
+   node studio/server/snapshot.mjs "Oddaja V{N} mentorju"
+   ```
+   *(Skip silently if `node` or `studio/` is unavailable. Deduplicated automatically if nothing changed since the last snapshot.)*
+2. Paste the advisor's **exact verbatim email/comments** into `_sistem/MENTOR_FEEDBACK_LOG.md` under a new section `## Krog #{N} (V{N} → V{N+1})` (or `## Feedback Round #{N} (V{N} → V{N+1})`) with a `### Originalno sporočilo mentorja` / `### Verbatim Advisor Feedback` blockquote (`> ...`) so Studio displays the raw message cleanly.
+3. Break every single remark into numbered tickets (`M1, M2, ...` for Round 1; continue numbering `M8, M9, ...` for Round 2 so IDs never collide!) using the standard 5-column Markdown table (`| ID | Summary | Chapters | Priority | Status |` with `[ ]` / `[x]`).
+4. Show the ticket table to the student and confirm if any ticket needs **student input** (e.g., new data, a decision on scope, or personal reflection) BEFORE editing.
 
 ---
 
@@ -53,7 +57,7 @@ Immediately after fixing ANY factual claim, number, metric, algorithm name, or s
 Give the student a super clean micro-task:
 - **👤 Tvoja naloga:**
   1. Shrani kopijo svojega Worda kot `06_Oddaja_in_zagovor/Naloga_v{N}.docx` (nikoli ne prepiši prejšnje verzije!).
-  2. Pojdi po `_sistem/REVISION_PLAN.md` blok za blokom: **`Ctrl+F`** (NAJDI) → prilepi (ZAMENJAJ / PRILEPI).
+  2. Odpri **Diploma OS Studio (`http://127.0.0.1:3456`) → zavihek `Popravki`**: klikni **`M1`**, pritisni **`Poišči (Cmd+F)`**, nato **`Kopiraj novo`**, prilepi v Word in označi **`Opravljeno`** → **`Naprej (M2)`** … *(ali sledi `_sistem/REVISION_PLAN.md`, če ne uporabljaš Studia)*.
   3. Posodobi kazala v Wordu (desni klik na Kazalo → *Update Field / Posodobi polje*).
   4. Ko končaš, napiši **`preveri word`** — naredil bom končni pressure-test direktno nad tvojo `.docx` datoteko!
 
