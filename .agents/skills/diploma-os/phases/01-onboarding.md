@@ -53,7 +53,7 @@ Then ask ONLY for what is missing in ONE short, copy-pasteable block:
 > Če imaš že kakršnekoli dokumente (**dispozicijo, prijavo teme, sklep, podatke iz podjetja, obstoječ Word**), jih kar zdaj vrzi v mape (`00_Uradni_dokumenti/` ali `05_Podatki_in_slike/`), pa bom večino prebral sam!
 >
 > Sicer (ali za manjkajoče) mi na kratko napiši:
-> 1. **Univerza, fakulteta, smer (program) & stopnja** *(npr. UM FOV — VS Inženiring poslovnih sistemov, 1. stopnja)*
+> 1. **Univerza, fakulteta, smer (program) & stopnja** *(npr. univerza, fakulteta, študijski program in stopnja)*
 > 2. **Naslov ali okvirna tema naloge**
 > 3. **Mentor** *(in somentor, če ga imaš — da poiščem njegove nedavne naloge!)*
 > 4. **Tip naloge & anonimnost** *(teoretična / anketa / študija primera v podjetju — javno ali anonimno "Podjetje X"?)*

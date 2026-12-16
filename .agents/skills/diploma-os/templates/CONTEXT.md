@@ -17,8 +17,8 @@
 ## Project Metadata
 
 - **Language (UI / Thesis):** `[TBD — e.g. Slovenian / English]`
-- **University & Faculty:** `[TBD — e.g. UM FOV]`
-- **Study Program / Major (Smer) & Degree Level:** `[TBD — e.g. VS Inženiring poslovnih sistemov (1. stopnja)]`
+- **University & Faculty:** `[TBD — e.g. University / Faculty]`
+- **Study Program / Major (Smer) & Degree Level:** `[TBD — e.g. Engineering, 1st cycle / BSc]`
 - **Thesis Title (Local):** `[TBD]`
 - **Thesis Title (English):** `[TBD]`
 - **Advisor (Mentor) & Co-Advisor:** `[TBD]`

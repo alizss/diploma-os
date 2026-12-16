@@ -4,7 +4,7 @@
 
 **Odprtokodni sistem od A do Ž za pisanje, popravljanje in zagovor diplomske ali magistrske naloge — brez programiranja, brez tehničnega žargona, s trajnim spominom AI in preglednim lokalnim delovnim prostorom (Diploma OS Studio).**
 
-> **🏆 Preverjeno v praksi:** S tem sistemom sem napisal in uspešno zagovarjal diplomsko nalogo (**diplomiral iz inženiringa poslovnih sistemov, UM FOV**) skozi **3 kroge pravih pripomb mentorja (`V1 → V2 → V3`)** — na uradnem preverjanju plagiatorstva je naloga dosegla **0,04 % podobnosti**.
+> **🏆 Preverjeno v praksi:** S tem sistemom sem napisal in uspešno zagovarjal diplomsko nalogo (**diplomiral iz inženiringa**) skozi **3 kroge pravih pripomb mentorja (`V1 → V2 → V3`)** — na uradnem preverjanju plagiatorstva je naloga dosegla **0,04 % podobnosti**.
 
 Deluje v **Claude Desktop (zavihek `Code`)**, **Antigravity**, **Codex app**, **Cursor**, **T3 Code**, **Windsurf**, **Claude Code CLI** in **OpenCode**.
 
