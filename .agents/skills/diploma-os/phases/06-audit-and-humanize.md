@@ -88,5 +88,11 @@ Also verify manually / via search:
 - [ ] Limitations subsection present and honest.
 - [ ] Style & anti-AI pass completed across all chapters.
 - [ ] Acronym, citation, figure/table numbering, and cross-chapter consistency checks passed.
-- [ ] Guide the student to assemble V1 in their official university Word/LaTeX template (`06_Oddaja_in_zagovor/Naloga_v1.docx`), send it to their advisor, and come back with **`mentor`** when feedback arrives!
+- [ ] Run `node studio/server/snapshot.mjs "Oddaja V1 mentorju"` (if `node` & `studio/` exist) to lock the clean `v1` baseline in Studio.
+- [ ] Give the student an explicit, zero-guesswork **V1 Word Assembly Micro-Task**:
+  - **👤 Tvoja naloga (sestavljanje V1 v Wordu):**
+    1. Odpri uradno predlogo fakultete iz `01_Pravila_fakultete/` in jo takoj shrani kot **`06_Oddaja_in_zagovor/Naloga_v1.docx`** (*File → Save As / Shrani kot* — nikoli ne piši čez originalno predlogo!).
+    2. V **Diploma OS Studio (`http://127.0.0.1:3456`) → `Naloga`** pojdi poglavje po poglavje (`Povzetek` → `7. Zaključek`), klikni **`Kopiraj za Word`** in pritisni `Cmd+V` / `Ctrl+V` v Word.
+    3. V Wordu posodobi kazala (desni klik na Kazalo → *Update Field / Posodobi polje*) in shrani `Naloga_v1.docx`.
+    4. Pošlji `Naloga_v1.docx` mentorju — ko dobiš odgovor, samo napiši **`mentor`**!
 - [ ] Update `_sistem/CONTEXT.md` `HANDOFF` → **Phase 7** (waiting on advisor feedback).
