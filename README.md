@@ -1,3 +1,5 @@
+![Diploma OS — Sistem A → Ž za diplomo in magisterij](./assets/hero-banner-slo.png)
+
 # 🎓 Diploma OS
 
 > **🇬🇧 Writing in English? Read [README_EN.md](./README_EN.md)** *(auto-detects your language when you type `start`)*

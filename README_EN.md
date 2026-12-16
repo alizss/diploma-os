@@ -1,3 +1,5 @@
+![Diploma OS — The A → Z Thesis Operating System](./assets/hero-banner-en.png)
+
 # 🎓 Diploma OS
 
 > **🇸🇮 Slovenska različica (glavni vodič) → [README.md](./README.md)**
