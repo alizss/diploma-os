@@ -1,143 +1,147 @@
 # 🎓 Diploma OS
 
-> **🇸🇮 Pišeš diplomsko ali magistrsko v slovenščini? Začni tukaj → [PREBERI_ME.md](./PREBERI_ME.md)** *(brez programerskega žargona, 5 minut do začetka)*
+> **🇬🇧 Writing in English? Read [README_EN.md](./README_EN.md)** *(auto-detects your language when you type `start`)*
 
-**An open-source, A-to-Z operating system for writing, revising, and defending a Bachelor's or Master's thesis — combining persistent AI agent memory (`_sistem/`), a zero-install local visual workspace (Diploma OS Studio), and battle-tested advisor revision workflows.**
+**Odprtokodni sistem od A do Ž za pisanje, popravljanje in zagovor diplomske ali magistrske naloge — brez programiranja, brez tehničnega žargona, s trajnim spominom AI in preglednim lokalnim delovnim prostorom (Diploma OS Studio).**
 
-> **🏆 Battle-Tested in Real Life:** Built while writing and defending a real **Business Systems Engineering** thesis (*Inženiring poslovnih sistemov, UM FOV*) across **3 rounds of advisor feedback (`V1 → V2 → V3`)** — passing the official university plagiarism check at **0.04% similarity** and successfully graduating.
+> **🏆 Preverjeno v praksi:** S tem sistemom sem napisal in uspešno zagovarjal diplomsko nalogo (**diplomiral iz inženiringa poslovnih sistemov, UM FOV**) skozi **3 kroge pravih pripomb mentorja (`V1 → V2 → V3`)** — na uradnem preverjanju plagiatorstva je naloga dosegla **0,04 % podobnosti**.
 
-Works plug-and-play in **Claude Desktop (`Code` tab)**, **Antigravity**, **Codex app**, **Cursor**, **T3 Code**, **Windsurf**, **Claude Code CLI**, and **OpenCode**.
-
----
-
-## How All 3 Pieces Work Together (Zero Chaos)
-
-Everything lives inside **one local folder** on your computer — $0 hosting, 100% private:
-
-| Piece | Role | Why It Works |
-|-------|------|--------------|
-| **1. Your AI App + Model** *(e.g. Claude Desktop + Claude Pro, Antigravity + Google, Codex + ChatGPT Plus, Cursor + Cursor Pro, or T3 Code + your AI account)* | **The Brain (Chat).** Type `start` / `začni`, discover rules & verified sources, co-write chapters, and paste advisor emails. | Uses your normal AI account — **zero API keys**. *(Note: downloading an editor/harness like Cursor or T3 Code alone does not include unlimited AI — see **[SETUP.md](./SETUP.md)** & **[MODELS.md](./MODELS.md)**.)* |
-| **2. Diploma OS Studio** *(auto-opens at `http://127.0.0.1:3456`)* | **The Clean Visual Desk.** Read & edit chapters (`Normal` or `MD`), view PDFs/CSVs side-by-side, 1-click **`Copy for Word`** / **`Copy MD`**, and step through advisor revisions (`M1 → M2 …`) as coding-tool red (`−`) / green (`+`) diffs. | Never stare at raw Markdown syntax or lose track of edits across rounds. Runs locally with zero `npm install` (just Node.js). |
-| **3. Official Word `.docx` Template** | **Your Final Submission File.** Paste cleanly from Studio (`Cmd+V` / `Ctrl+V`) so faculty margins, headers, page numbers, and Table of Contents never break. | 100% university formatting compliance without fragile Word automation. |
-
-### Diploma OS Studio — Live Preview
-
-![Diploma OS Studio — Clean Chapters, MD Mode & Side-by-Side Files](./assets/studio-workspace.png)
-
-![Diploma OS Studio — Multi-Round Mentor Revisions with Red/Green Cmd+F Diffs](./assets/studio-revisions.png)
+Deluje v **Claude Desktop (zavihek `Code`)**, **Antigravity**, **Codex app**, **Cursor**, **T3 Code**, **Windsurf**, **Claude Code CLI** in **OpenCode**.
 
 ---
 
-## Why Diploma OS Exists
+## Kako delujejo 3 deli skupaj (brez zmede)
 
-Most students try to write a thesis by pasting paragraphs into a browser chat (ChatGPT / Claude web). After 10 pages, the chat forgets earlier chapters, invents fake citations, blurs real data with estimates, and produces robotic prose that advisors reject immediately.
+Vse ostane **100 % lokalno na tvojem računalniku** — 0 € gostovanja, popolna zasebnost:
 
-**Diploma OS fixes all of that automatically:**
-- **Zero-Context-Loss Memory (`_sistem/`):** Every decision, source, acronym, chapter status, and handoff lives in structured files managed 100% by the AI. Start a new chat anytime and type **`continue`** *(or **`nadaljujemo`**)*.
-- **Fresh Faculty Rules (Never Stale):** Searches for your university's *current* guidelines + prioritizes any PDF/template you drop into `01_Pravila_fakultete/`.
-- **Mentor DNA Calibration:** Finds 2–3 recent approved theses by *your exact advisor* (DKUM / RUL / university repo) and extracts their real style and expectations.
-- **Zero Hallucinated Citations:** AI + Student co-discover real peer-reviewed sources with verified PDFs or DOIs. Unverified citations are blocked.
-- **Built-in Anti-AI-Slop & Critical Thinking Gate:** Interviews *you* on 5 critical questions, upgrades literature into comparative synthesis, and strips robotic AI tells before you ever send V1.
-- **Visual Mentor Revision Engine (`Popravki` / `Revisions`):** Paste your advisor's email in your AI chat → numbered tickets (`M1..Mn`) → chapter edits → open Studio to read the original advisor email, step **`M1 → M2 → Mn`**, copy exact `Cmd+F` anchor phrases, and paste only changed paragraphs into Word.
+| Del | Vloga | Zakaj deluje |
+|-----|-------|--------------|
+| **1. Tvoja AI aplikacija + račun** *(npr. Claude Desktop + Claude Pro, Antigravity + Google, Codex + ChatGPT Plus, Cursor + Cursor Pro ali T3 Code + tvoj AI račun)* | **Možgani (klepet).** Napišeš `začni`, skupaj poiščeta pravila in preverjene vire, pišeš poglavja in prilepiš mail mentorja. | Uporabiš obstoječ račun — **brez API ključev**. *(Pomembno: sam prenos urejevalnika, kot je Cursor ali T3 Code, še ne vključuje brezplačnega AI modela — glej **[NASTAVITEV.md](./NASTAVITEV.md)** in **[MODELS.md](./MODELS.md)**.)* |
+| **2. Diploma OS Studio** *(samodejno se odpre na `http://127.0.0.1:3456`)* | **Čist vizualni delovni prostor.** Beri in urejaj poglavja (`Običajno` ali `MD`), odpri PDF-je vzporedno, z enim klikom klikni **`Kopiraj za Word`** (ali **`Kopiraj MD`**) in v zavihku **`Popravki`** preglej rdeče (−) / zelene (+) spremembe po točkah (`M1 → M2 …`). | Nikoli ti ni treba gledati surove Markdown sintakse ali izgubljati pregleda nad popravki. Zažene se sam brez `npm install` (potrebuje le brezplačni Node.js). |
+| **3. Uradna Word predloga (`.docx`)** | **Končna datoteka za oddajo.** V uradno predlogo fakultete samo prilepiš (`Cmd+V` / `Ctrl+V`) iz Studia — robovi, glava, številke strani in kazalo ostanejo 100 % nedotaknjeni. | Popolna skladnost s pravili fakultete brez polomljenega oblikovanja. |
+
+### Diploma OS Studio v živo
+
+![Diploma OS Studio — Pregledna poglavja, MD pogled in vzporedne datoteke](./assets/studio-workspace.png)
+
+![Diploma OS Studio — Več krogov pripomb mentorja z rdeče/zelenimi Cmd+F popravki](./assets/studio-revisions.png)
 
 ---
 
-## The A → Z Journey
+## Začni v 4 preprostih korakih (~5 minut)
 
-```mermaid
-flowchart LR
-    P1["1. Onboarding<br/>(Start / Draft / Mentor)"] --> P2["2. Faculty Rules<br/>& Mentor DNA"]
-    P2 --> P3["3. Blueprint &<br/>Verified Sources"]
-    P3 --> P4["4. Empirical Data<br/>& Figures (Opt.)"]
-    P4 --> P5["5. Guided Co-Writing<br/>(Subsection Loop)"]
-    P5 --> P6["6. Author Interview<br/>& Anti-AI Audit"]
-    P6 --> P7["7. Mentor Revisions<br/>& Word Sync"]
-    P7 -.->|"New round"| P7
-    P7 --> P8["8. Submission &<br/>Defense Q&A"]
+1. **Namesti eno namizno AI aplikacijo** *(brez API ključev, brez terminala — z jasno razlago razlike med aplikacijo in AI modelom)* → glej **[NASTAVITEV.md](./NASTAVITEV.md)**.
+2. **Prenesi to mapo:** na vrhu GitHub strani klikni zeleni gumb **`<> Code` → `Download ZIP`** in razpakiraj mapo kamorkoli (npr. Namizje, iCloud ali OneDrive).
+3. **Odpri mapo `diploma-os`** v svoji AI aplikaciji.
+4. V klepet napiši **samo eno besedo**:
+
+```text
+začni
 ```
 
----
+**To je vse.** AI samodejno zažene **Diploma OS Studio** v ozadju (`http://127.0.0.1:3456`), te vodi kot GPS z enim vprašanjem naenkrat in ti vedno jasno loči:
+- **🤖 Kaj naredi AI** (poišče aktualna navodila fakultete, 2–3 stare naloge tvojega mentorja na DKUM/RUL, predlaga preverjene znanstvene vire, vodi spomin, piše osnutke, preverja kratice in konsistentnost).
+- **👤 Tvoja 2-minutna naloga** (kaj konkretno klikneš, shraniš ali odgovoriš).
 
-## Quickstart (Pick Your Path)
+*(Studio lahko kadarkoli odpreš tudi ročno z dvoklikom na **`Zaženi_Diploma_OS.command`** na Macu ali **`Zazeni_Diploma_OS.bat`** na Windowsu.)*
 
-### Path A — Regular Student (Zero Terminal, ~5 Minutes)
-1. Set up **one** desktop AI app paired with your AI account *(important: App/Editor ≠ AI Model — see **[SETUP.md](./SETUP.md)** or **[NASTAVITEV.md](./NASTAVITEV.md)** for click-by-click setup with zero API keys)*.
-2. Click **`<> Code` → `Download ZIP`** at the top of this page and unzip the folder anywhere on your computer.
-3. Open the unzipped `diploma-os` folder in your AI app and type **one word**:
-   - **`začni`** (for Slovenian 🇸🇮)
-   - **`start`** (for English 🇬🇧 or any other language)
-4. **Diploma OS Studio opens automatically** in your browser (`http://127.0.0.1:3456`) and stays live in the background as you work *(requires free [Node.js](https://nodejs.org/); you can also double-click `Zaženi_Diploma_OS.command` on Mac or `Zazeni_Diploma_OS.bat` on Windows anytime)*.
+<details>
+<summary><b>💻 Za programerje / napredne (namestitev z 1 ukazom kot Agent Skill)</b></summary>
 
-### Path B — Power User / Developer (1-Command Agent Skill)
-Install directly as an Agent Skill (Claude Code, Cursor, Antigravity, Codex, T3 Code, OpenCode):
 ```bash
 npx skills add alizss/diploma-os
 ```
-Then open any empty folder and tell your agent: *"use diploma-os to start my thesis"* — it automatically scaffolds `00_`–`06_` and `_sistem/` and starts Phase 1.
+Nato odpri prazno mapo in napiši: *"uporabi diploma-os in začni mojo diplomsko"* (ali *"use diploma-os to start my thesis"*).
+
+</details>
 
 ---
 
-## What the Student Brings vs. What Diploma OS Does
+## Pot od A do Ž
 
-> **Academic Integrity First:** Diploma OS is a **research & writing co-pilot**, not a ghostwriter. Submitting raw AI text without real sources and your own analysis will get rejected by your advisor (and violate university rules).
-
-| 👤 What YOU Must Bring | 🤖 What Diploma OS Handles |
-|------------------------|----------------------------|
-| Your topic / approved disposition | Persistent memory & instant `continue` resume |
-| Latest faculty rules PDF + Word template *(AI helps search!)* | Extracting rules, citation format & AI policy |
-| 2–3 recent mentor theses *(AI finds DKUM/repo links!)* | Extracting your advisor's style & expectations |
-| Real sources *(co-discovered with AI, DOI-verified)* | Mapping claims to chapters with zero fake citations |
-| Real company / survey / interview data (if empirical) | Drafting, comparative critique & acronym/consistency checks |
-| **Your own answers** to the 5 Critical-Thinking questions | Turning mentor emails into tracked `M1..Mn` tickets & visual `Cmd+F` Word diffs |
-| Final read-through & ownership of every claim | Submission checklist, defense slides & mock Q&A grilling |
-
----
-
-## Folder Overview (You Only Touch `00`–`06`)
-
-```text
-diploma-os/
-├── Zaženi_Diploma_OS.command  # 🍎 Mac double-click launcher for Studio (auto-opens via AI too)
-├── Zazeni_Diploma_OS.bat      # 🪟 Windows double-click launcher for Studio
-├── PREBERI_ME.md              # 🇸🇮 Stupid-simple Slovenian quickstart
-├── NASTAVITEV.md              # 🇸🇮 Slovenian setup guide (Apps vs. Models)
-├── SETUP.md                   # 🇬🇧 English setup guide (Apps vs. Models)
-├── MODELS.md                  # Traffic-light LLM model recommendations
-├── 00_Uradni_dokumenti/       # Drop: disposition, approval, consent
-├── 01_Pravila_fakultete/      # Drop: current faculty guidelines PDF + Word template
-├── 02_Primeri_mentorja/       # Drop: 2–3 recent approved theses from your advisor
-├── 03_Literatura/             # Drop: verified PDFs of articles & books
-├── 04_Poglavja/               # AI & Studio save chapters here (.md)
-├── 05_Podatki_in_slike/       # Optional: datasets, interview notes, charts
-├── 06_Oddaja_in_zagovor/      # Official Word versions (v1, v2, v3), final PDF, defense slides
-├── studio/                    # Local Diploma OS Studio web UI (zero-install runtime)
-└── _sistem/                   # Managed 100% automatically by the AI (hands-off!)
+```mermaid
+flowchart LR
+    P1["1. Začetek<br/>(Nula / Osnutek / Mentor)"] --> P2["2. Pravila fakultete<br/>& slog mentorja"]
+    P2 --> P3["3. Kazalo &<br/>preverjeni viri"]
+    P3 --> P4["4. Podatki &<br/>grafi (opcijsko)"]
+    P4 --> P5["5. Vodeno pisanje<br/>po podpoglavjih"]
+    P5 --> P6["6. 5 vprašanj &<br/>čiščenje AI sloga"]
+    P6 --> P7["7. Popravki mentorja<br/>& prenos v Word"]
+    P7 -.->|"Nov krog"| P7
+    P7 --> P8["8. Oddaja &<br/>vaja zagovora"]
 ```
 
 ---
 
-## Simple Chat Commands Anytime
+## Zakaj to deluje (in zakaj navaden ChatGPT v brskalniku pogrne)
 
-| Slovenian | English | What It Does |
-|-----------|---------|--------------|
-| `začni` | `start` | Launch Phase 1 onboarding + auto-open Studio |
-| `nadaljujemo` | `continue` | Resume instantly in a fresh chat with full memory |
-| `stanje` | `status` | Show chapter progress, verified sources, and next step |
-| `viri` | `sources` | Co-discover and verify academic sources for the active chapter |
-| `pregled` | `audit` | Run critical-thinking audit, style check, and consistency scripts |
-| `mentor` | `mentor` | Start a structured mentor feedback → visual Word diff cycle |
-| `zagovor` | `defense` | Submission checklist, defense slide blueprint & mock Q&A grilling |
+1. **AI si vse zapomni za vedno (`_sistem/`):** Ko klepet postane predolg, te AI sam opozori: *"Vse sem shranil — odpri nov klepet in napiši samo `nadaljujemo`."* Ti nikoli ročno ne urejaš sistemskih datotek.
+2. **Vedno sveža pravila tvoje fakultete:** AI poišče aktualna pravila tvoje fakultete na spletu, ti pa v mapo `01_Pravila_fakultete/` odložiš najnovejši PDF in Word predlogo z e-študija — tvoje datoteke imajo vedno prednost.
+3. **Kalibracija na tvojega mentorja:** AI na DKUM / RUL poišče 2–3 najnovejše potrjene naloge tvojega mentorja, ti jih shraniš v `02_Primeri_mentorja/`, AI pa izvleče njegov realni stil pisanja.
+4. **Nič izmišljenih virov:** AI ne sme citirati nobenega vira na pamet. Skupaj poiščeta prave, preverjene članke (Google Scholar, MDPI, Springer ...) z dejanskim DOI ali PDF-jem.
+5. **Preživi pregled mentorja (brez "AI-slopa"):** Pred oddajo V1 te AI intervjuva s **5 vprašanji za tvoje lastno kritično razmišljanje**, očisti generičen AI slog in preveri skladnost številk po vseh poglavjih.
+6. **Brezbolečinski popravki po mentorju (`Popravki`):** Prilepiš mentorjev mail v AI klepet → AI sam shrani verzijo (`v1`, `v2` …), razbije pripombe na `M1, M2 …` in popravi poglavja → v Diploma OS Studio vidiš originalno sporočilo mentorja, klikaš **`M1 → M2 → Mn`**, z enim klikom kopiraš stavek za **`Poišči (Cmd+F)`** in **`Kopiraj novo`** ter obkljukaš **`Opravljeno`**.
 
 ---
 
-## Setup & Models
+## Jasen dogovor: kaj moraš prinesti TI
 
-- 🇬🇧 Full Setup Guide (Apps vs. Models, Studio, Word, Zotero): **[SETUP.md](./SETUP.md)**
-- 🇸🇮 Celotna slovenska navodila za nastavitev: **[NASTAVITEV.md](./NASTAVITEV.md)**
-- 🧠 AI Apps vs. Models Guide: **[MODELS.md](./MODELS.md)**
+> **Iskreno opozorilo:** Diploma OS je tvoj **kopilot in organizacijski sistem**, ne avtomat za slepo kopiranje. Mentorji danes takoj prepoznajo generično AI besedilo brez pravih virov in lastnega razmišljanja.
+
+| 👤 Kaj prineseš TI | 🤖 Kaj uredi Diploma OS |
+|--------------------|-------------------------|
+| Temo / potrjeno dispozicijo | Trajni spomin in takojšen `nadaljujemo` |
+| Aktualna navodila + Word predlogo *(AI pomaga najti!)* | Izvleček pravil, citiranja in AI smernic fakultete |
+| 2–3 nedavne naloge mentorja *(AI najde linke na DKUM/RUL!)* | Kalibracija na realni slog tvojega mentorja |
+| Prave vire *(skupno iskanje z AI, preverjen DOI/PDF)* | Citiranje brez izmišljenih virov |
+| Resnične podatke / anketo / intervju (če je empirično) | Osnutki, primerjalna sinteza, preverjanje kratic in številk |
+| **Svoje misli** pri 5 vprašanjih kritičnega razmišljanja | Pretvorba maila mentorja v `M1..Mn` in rdeče/zelene `Cmd+F` popravke |
+| Končno branje in odgovornost za vsako trditev | Seznam oddaje, prosojnice in vaja vprašanj komisije |
 
 ---
 
-## License
+## Pregled map (dotikaš se samo `00`–`06`)
 
-MIT — free to use, adapt, share, and contribute presets for your university. See [LICENSE](./LICENSE).
+Mape `_sistem/` se ti sploh ni treba dotikati — upravlja jo AI sam. V Diploma OS Studio lahko datoteke preprosto povlečeš na desno okno **`Datoteke`** in se razvrstijo samodejno.
+
+```text
+diploma-os/
+├── Zaženi_Diploma_OS.command  # 🍎 Mac dvoklik za Studio (odpre pa ga tudi AI sam)
+├── Zazeni_Diploma_OS.bat      # 🪟 Windows dvoklik za Studio
+├── NASTAVITEV.md              # 🇸🇮 Navodila korak za korakom (Aplikacija vs. AI model)
+├── SETUP.md                   # 🇬🇧 English setup guide
+├── MODELS.md                  # Priporočeni AI modeli (semafor po fazah)
+├── 00_Uradni_dokumenti/       # Dispozicija, prijava teme, sklep, soglasje
+├── 01_Pravila_fakultete/      # Aktualna navodila fakultete (PDF) + uradna Word predloga (.docx)
+├── 02_Primeri_mentorja/       # 2–3 nedavne naloge tvojega mentorja iz DKUM / RUL
+├── 03_Literatura/             # PDF-ji člankov in knjig
+├── 04_Poglavja/               # AI in Studio tukaj shranjujeta poglavja (.md)
+├── 05_Podatki_in_slike/       # (Opcijsko) Excel/CSV podatki, zapiski intervjujev, grafi, slike
+├── 06_Oddaja_in_zagovor/      # Tvoje uradne Word verzije (Naloga_v1.docx, v2...), PDF, zagovor
+├── studio/                    # Lokalni Diploma OS Studio vmesnik (brez npm install)
+└── _sistem/                   # 100 % samodejni spomin AI (ne rabiš urejati!)
+```
+
+---
+
+## Preprosti ukazi kadarkoli v klepetu
+
+| Ukaz (SLO) | Command (ENG) | Kaj naredi |
+|------------|---------------|------------|
+| `začni` | `start` | Zažene fazo 1 (od nule, obstoječ osnutek ali pripombe mentorja) + odpre Studio |
+| `nadaljujemo` | `continue` | Nadaljuje v novem klepetu točno tam, kjer sta ostala |
+| `stanje` | `status` | Prikaže napredek poglavij, preverjene vire in naslednji korak |
+| `viri` | `sources` | Skupno iskanje in preverjanje pravih znanstvenih virov |
+| `pregled` | `audit` | 5 vprašanj kritičnega razmišljanja, čiščenje AI sloga in preverjanje konsistentnosti |
+| `mentor` | `mentor` | Shrani verzijo, razbije mail mentorja na `M1..Mn` in pripravi rdeče/zelene popravke v Studiu |
+| `zagovor` | `defense` | Seznam oddaje (lektoriranje, DKUM, plagiatorstvo), prosojnice in simulacija komisije |
+
+---
+
+## Naslednji korak & licenca
+
+- 🇸🇮 **Začni tukaj:** [NASTAVITEV.md](./NASTAVITEV.md) *(2 minuti branja — jasno razloži razliko med AI aplikacijo in modelom)*
+- 🧠 **Kateri model izbrati:** [MODELS.md](./MODELS.md)
+- 🇬🇧 **English version:** [README_EN.md](./README_EN.md) & [SETUP.md](./SETUP.md)
+
+Licenca: **MIT** — prosto za uporabo, prilagajanje in deljenje s sošolci. Glej [LICENSE](./LICENSE).
